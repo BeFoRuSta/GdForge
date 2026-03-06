@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GD Level Forge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --panel: #0f0f1a;
+    --border: #1e1e3a;
+    --accent: #ff6b00;
+    --accent2: #ffcc00;
+    --blue: #00c8ff;
+    --green: #39ff14;
+    --text: #e0e0ff;
+    --muted: #666688;
+    --glow: 0 0 20px rgba(255,107,0,0.4);
+    --glow-blue: 0 0 20px rgba(0,200,255,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridScroll 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 6vw, 52px);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 30px rgba(255,107,0,0.5));
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255,107,0,0.4)); }
+    50%       { filter: drop-shadow(0 0 50px rgba(255,107,0,0.8)); }
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 6px;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FORM GRID ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  select option { background: #1a1a2e; }
+
+  /* ── SLIDER ── */
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: var(--glow);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+  }
+
+  .slider-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    color: var(--accent2);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  /* ── DIFFICULTY BUTTONS ── */
+  .diff-buttons {
+    display: flex;
+    gap: 10px;
+  }
+
+  .diff-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .diff-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .diff-btn.active {
+    border-color: var(--accent);
+    background: rgba(255,107,0,0.15);
+    color: var(--accent2);
+    box-shadow: var(--glow);
+  }
+
+  .diff-btn[data-d="easy"].active   { border-color: var(--green); background: rgba(57,255,20,0.1); color: var(--green); box-shadow: 0 0 20px rgba(57,255,20,0.3); }
+  .diff-btn[data-d="medium"].active { border-color: var(--accent2); background: rgba(255,204,0,0.1); color: var(--accent2); box-shadow: 0 0 20px rgba(255,204,0,0.3); }
+  .diff-btn[data-d="hard"].active   { border-color: #ff2255; background: rgba(255,34,85,0.1); color: #ff4466; box-shadow: 0 0 20px rgba(255,34,85,0.3); }
+
+  /* ── GENERATE BUTTON ── */
+  .generate-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), #ff9500);
+    border: none;
+    border-radius: 4px;
+    color: #0a0a0f;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .generate-btn:hover::after { opacity: 1; }
+  .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(255,107,0,0.6); }
+  .generate-btn:active { transform: translateY(0); }
+
+  .generate-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  /* ── PREVIEW ── */
+  #preview-section { display: none; }
+
+  .level-canvas-wrap {
+    background: #050510;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  #levelCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  .canvas-label {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    color: var(--accent2);
+    display: block;
+  }
+
+  .stat-lbl {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ── OUTPUT STRING ── */
+  .output-wrap {
+    position: relative;
+  }
+
+  .output-string {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px;
+    font-size: 11px;
+    color: var(--blue);
+    word-break: break-all;
+    line-height: 1.6;
+    max-height: 80px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .output-string:hover { border-color: var(--blue); }
+
+  .output-string::after {
+    content: '';
+    position: absolute;
+    bottom: 1px; left: 1px; right: 1px;
+    height: 40px;
+    background: linear-gradient(transparent, rgba(10,10,20,0.9));
+    border-radius: 0 0 3px 3px;
+    pointer-events: none;
+  }
+
+  /* ── COPY BUTTON ── */
+  .copy-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--blue);
+    border-radius: 3px;
+    color: var(--blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: rgba(0,200,255,0.1);
+    box-shadow: var(--glow-blue);
+  }
+
+  .copy-btn.copied {
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 20px rgba(57,255,20,0.3);
+  }
+
+  /* ── INSTRUCTIONS ── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(255,107,0,0.1);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 3px;
+    padding: 6px 10px;
+    flex-shrink: 0;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .step-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    padding-top: 5px;
+  }
+
+  .step-text a {
+    color: var(--blue);
+    text-decoration: none;
+  }
+
+  .step-text a:hover { text-decoration: underline; }
+
+  /* ── SEED SHUFFLE ── */
+  .seed-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .seed-row input { flex: 1; }
+
+  .shuffle-btn {
+    padding: 10px 16px;
+    background: rgba(255,107,0,0.1);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 3px;
+    color: var(--accent);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .shuffle-btn:hover {
+    background: rgba(255,107,0,0.2);
+    border-color: var(--accent);
+    transform: rotate(180deg);
+  }
+
+  /* ── TOGGLE SWITCH ── */
+  .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; top: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .toggle-switch input:checked + .toggle-track { background: rgba(255,204,0,0.3); border: 1px solid var(--accent2); }
+  .toggle-switch input:checked + .toggle-track::after { transform: translateX(20px); background: var(--accent2); }
+
+  .toggle-btn {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .toggle-btn.active {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(255,204,0,0.08);
+  }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* orb/pad/portal item toggles */
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .item-btn {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .item-btn .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .item-btn.active { background: rgba(255,255,255,0.05); }
+  .item-btn.active .dot { box-shadow: 0 0 6px currentColor; }
+  .item-btn:not(.active) { opacity: 0.4; }
+  .item-btn:hover { opacity: 1; border-color: #555; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    margin-top: 18px;
+    display: block;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* ── FREQ ROWS ── */
+  .freq-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .freq-label {
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+  .freq-slider {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  .freq-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent2);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .freq-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  .freq-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    color: var(--accent2);
+    min-width: 16px;
+    text-align: right;
+  }
+
+  /* ── DECORATION PANEL ── */
+  .deco-group {
+    margin-bottom: 6px;
+  }
+  .deco-group-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .deco-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto 1fr 28px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: opacity 0.2s;
+  }
+  .deco-row.disabled { opacity: 0.35; }
+  .deco-icon { font-size: 16px; text-align: center; }
+  .deco-name { font-size: 12px; color: var(--text); }
+  .deco-toggle {
+    position: relative;
+    display: inline-block;
+    width: 36px; height: 20px;
+    flex-shrink: 0;
+  }
+  .deco-toggle input { opacity: 0; width: 0; height: 0; }
+  .deco-track {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .deco-track::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .deco-toggle input:checked + .deco-track { background: rgba(0,200,255,0.3); border: 1px solid var(--blue); }
+  .deco-toggle input:checked + .deco-track::after { transform: translateX(16px); background: var(--blue); }
+  .deco-density {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  .deco-density::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--blue);
+    cursor: pointer;
+  }
+  .deco-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: var(--blue);
+    min-width: 20px;
+    text-align: right;
+  }
+  .deco-master-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .deco-master-label {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+  .deco-content { transition: opacity 0.2s; }
+  .deco-content.off { opacity: 0.3; pointer-events: none; }
+
+  /* ── GAME OVERLAY ── */
+  .game-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 1000;
+    flex-direction: column;
+  }
+  .game-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.8);
+    border-bottom: 1px solid #1e1e3a;
+    flex-shrink: 0;
+    gap: 10px;
+  }
+  .game-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+  .game-topbar-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .game-btn {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .game-btn:hover { background: rgba(255,255,255,0.12); border-color: #555; }
+  .game-btn.danger { border-color: #ff4455; color: #ff4455; }
+  .game-btn.danger:hover { background: rgba(255,68,85,0.15); }
+  .game-btn.success { border-color: var(--green); color: var(--green); }
+  .game-btn.success:hover { background: rgba(57,255,20,0.1); }
+  .game-canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .game-hint {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-family: 'Share Tech Mono', monospace;
+    padding: 6px 14px;
+    border-radius: 20px;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.5s;
+  }
+  .game-btn.invincible { border-color: #ffcc00; color: #ffcc00; background: rgba(255,204,0,0.12); }
+  .test-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #7b2fff, #c344ff);
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(123,47,255,0.4);
+  }
+  .test-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(123,47,255,0.7); }
+
+  /* scan-line overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">⬡ GD Level Forge</div>
+    <div class="subtitle">Procedural Level Generator</div>
+  </header>
+
+  <!-- CONFIG PANEL -->
+  <div class="panel">
+    <div class="panel-title">⚙ Configuration</div>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Level Name</label>
+        <input type="text" id="levelName" value="My AI Level" placeholder="Enter level name...">
+      </div>
+
+      <div class="form-group">
+        <label>Seed</label>
+        <div class="seed-row">
+          <input type="number" id="seed" value="42" min="0" max="999999">
+          <button class="shuffle-btn" onclick="randomSeed()" title="Random seed">⟳</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Segments</label>
+        <div class="slider-wrap">
+          <input type="range" id="segments" min="10" max="100" value="40"
+                 oninput="document.getElementById('segVal').textContent=this.value">
+          <span class="slider-value" id="segVal">40</span>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Difficulty</label>
+        <div class="diff-buttons">
+          <button class="diff-btn active" data-d="easy"   onclick="setDiff(this)">Easy</button>
+          <button class="diff-btn active" data-d="medium" onclick="setDiff(this)">Medium</button>
+          <button class="diff-btn"        data-d="hard"   onclick="setDiff(this)">Hard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL DESIGN PANEL -->
+  <div class="panel">
+    <div class="panel-title">◈ Level Design</div>
+
+    <span class="section-label">Obstacle Types — toggle what appears in your level</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="obstacleToggles">
+        <button class="toggle-btn active" data-obs="spikes"       onclick="toggleObs(this)">▲ Spikes</button>
+        <button class="toggle-btn active" data-obs="tower"        onclick="toggleObs(this)">⬛ Towers</button>
+        <button class="toggle-btn active" data-obs="gap"          onclick="toggleObs(this)">⬜ Gaps</button>
+        <button class="toggle-btn active" data-obs="orbChallenge" onclick="toggleObs(this)">🟡 Orb Challenges</button>
+        <button class="toggle-btn active" data-obs="padChallenge" onclick="toggleObs(this)">🟠 Pad Challenges</button>
+        <button class="toggle-btn active" data-obs="flat"         onclick="toggleObs(this)">— Flat Ground</button>
+      </div>
+
+    <span class="section-label" style="margin-top:20px;">Block Style</span>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;">
+      <label class="toggle-switch">
+        <input type="checkbox" id="coolStyleToggle">
+        <span class="toggle-track"></span>
+      </label>
+      <div>
+        <div style="font-size:12px;color:var(--text);">✨ Cool Style — use IDs 175 &amp; 177</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px;">Replaces default blocks (ID 1→175) and spikes (ID 8→177)</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:14px;">Obstacle Frequency</label>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="freq-row"><span class="freq-label">Spikes</span><input type="range" class="freq-slider" data-obs="spikes" min="0" max="5" value="2" oninput="updateFreqLabel(this)"><span class="freq-val">2</span></div>
+        <div class="freq-row"><span class="freq-label">Towers</span><input type="range" class="freq-slider" data-obs="tower" min="0" max="5" value="2" oninput="updateFreqLabel(this)"><span class="freq-val">2</span></div>
+        <div class="freq-row"><span class="freq-label">Gaps</span><input type="range" class="freq-slider" data-obs="gap" min="0" max="5" value="2" oninput="updateFreqLabel(this)"><span class="freq-val">2</span></div>
+        <div class="freq-row"><span class="freq-label">Orb Challenges</span><input type="range" class="freq-slider" data-obs="orbChallenge" min="0" max="5" value="1" oninput="updateFreqLabel(this)"><span class="freq-val">1</span></div>
+        <div class="freq-row"><span class="freq-label">Pad Challenges</span><input type="range" class="freq-slider" data-obs="padChallenge" min="0" max="5" value="1" oninput="updateFreqLabel(this)"><span class="freq-val">1</span></div>
+        <div class="freq-row"><span class="freq-label">Flat Ground</span><input type="range" class="freq-slider" data-obs="flat" min="1" max="8" value="3" oninput="updateFreqLabel(this)"><span class="freq-val">3</span></div>
+      </div>
+    </div>
+
+    <div>
+      <label style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:10px;">Smart Seed Finder — find a seed that matches your design</label>
+      <button class="generate-btn" id="findSeedBtn" onclick="findMatchingSeed()" style="background:linear-gradient(135deg,#00c8ff,#0077aa);box-shadow:var(--glow-blue);font-size:11px;padding:14px;">
+        🔍 Find Matching Seed
+      </button>
+      <div id="seedFinderStatus" style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;display:none;"></div>
+    </div>
+  </div>
+
+  <!-- DECORATION PANEL -->
+  <div class="panel">
+    <div class="panel-title">✦ Decoration</div>
+
+    <!-- Master toggle -->
+    <div class="deco-master-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="decorToggle" checked onchange="toggleDecoMaster(this)">
+        <span class="toggle-track"></span>
+      </label>
+      <span class="deco-master-label">Enable decoration objects in generated level</span>
+    </div>
+
+    <div class="deco-content" id="decoContent">
+
+      <!-- ATMOSPHERE -->
+      <div class="deco-group-label">☁ Atmosphere — Layer 1 (very faint)</div>
+
+      <div class="deco-row" id="drow-clouds">
+        <span class="deco-icon">☁️</span>
+        <span class="deco-name">Clouds</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-clouds" checked onchange="toggleDecoRow('clouds',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-clouds" min="1" max="5" value="3" oninput="document.getElementById('dval-clouds').textContent=this.value">
+        <span class="deco-val" id="dval-clouds">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-gearrings">
+        <span class="deco-icon">🔩</span>
+        <span class="deco-name">Giant Gear Rings</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-gearrings" checked onchange="toggleDecoRow('gearrings',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-gearrings" min="1" max="5" value="3" oninput="document.getElementById('dval-gearrings').textContent=this.value">
+        <span class="deco-val" id="dval-gearrings">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-bgbars">
+        <span class="deco-icon">▬</span>
+        <span class="deco-name">Background Bars</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-bgbars" checked onchange="toggleDecoRow('bgbars',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-bgbars" min="1" max="5" value="3" oninput="document.getElementById('dval-bgbars').textContent=this.value">
+        <span class="deco-val" id="dval-bgbars">3</span>
+      </div>
+
+      <!-- MID LAYER -->
+      <div class="deco-group-label">⚙ Mid Layer — Layer 2 (subtle)</div>
+
+      <div class="deco-row" id="drow-midgears">
+        <span class="deco-icon">⚙️</span>
+        <span class="deco-name">Gears &amp; Wheels</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-midgears" checked onchange="toggleDecoRow('midgears',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-midgears" min="1" max="5" value="3" oninput="document.getElementById('dval-midgears').textContent=this.value">
+        <span class="deco-val" id="dval-midgears">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-skyline">
+        <span class="deco-icon">🏙</span>
+        <span class="deco-name">Pixel Skyline</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-skyline" checked onchange="toggleDecoRow('skyline',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-skyline" min="1" max="5" value="3" oninput="document.getElementById('dval-skyline').textContent=this.value">
+        <span class="deco-val" id="dval-skyline">3</span>
+      </div>
+
+      <!-- NEAR LAYER -->
+      <div class="deco-group-label">🕯 Near Layer — Layer 3 (visible)</div>
+
+      <div class="deco-row" id="drow-lamps">
+        <span class="deco-icon">🔦</span>
+        <span class="deco-name">Lamp Posts</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-lamps" checked onchange="toggleDecoRow('lamps',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-lamps" min="1" max="5" value="3" oninput="document.getElementById('dval-lamps').textContent=this.value">
+        <span class="deco-val" id="dval-lamps">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-chains">
+        <span class="deco-icon">⛓</span>
+        <span class="deco-name">Chain Lamps</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-chains" checked onchange="toggleDecoRow('chains',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-chains" min="1" max="5" value="3" oninput="document.getElementById('dval-chains').textContent=this.value">
+        <span class="deco-val" id="dval-chains">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-grass">
+        <span class="deco-icon">🌿</span>
+        <span class="deco-name">Grass Strip</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-grass" checked onchange="toggleDecoRow('grass',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-grass" min="1" max="5" value="3" oninput="document.getElementById('dval-grass').textContent=this.value">
+        <span class="deco-val" id="dval-grass">3</span>
+      </div>
+
+      <div class="deco-row" id="drow-accents">
+        <span class="deco-icon">⭐</span>
+        <span class="deco-name">Stars &amp; Diamonds</span>
+        <label class="deco-toggle"><input type="checkbox" id="deco-accents" checked onchange="toggleDecoRow('accents',this)"><span class="deco-track"></span></label>
+        <input type="range" class="deco-density" id="dens-accents" min="1" max="5" value="3" oninput="document.getElementById('dval-accents').textContent=this.value">
+        <span class="deco-val" id="dval-accents">3</span>
+      </div>
+
+    </div><!-- /deco-content -->
+
+    <button class="test-btn" onclick="testDecoration()" style="margin-top:16px;background:linear-gradient(135deg,#1a6e3a,#22aa55);box-shadow:0 0 20px rgba(34,170,85,0.4);">
+      👁 Preview Decoration
+    </button>
+  </div>
+
+  <!-- ORBS / PADS / PORTALS / SPEEDS PANEL -->
+  <div class="panel">
+    <div class="panel-title">&#9889; Orbs, Pads &amp; Portals</div>
+
+    <span class="section-label">Jump Orbs</span>
+    <div class="item-grid">
+      <button class="item-btn orb-toggle active" data-id="36"   onclick="toggleItem(this)" style="color:#ffcc00"><span class="dot" style="background:#ffcc00"></span>Yellow</button>
+      <button class="item-btn orb-toggle"        data-id="141"  onclick="toggleItem(this)" style="color:#ff88cc"><span class="dot" style="background:#ff88cc"></span>Pink</button>
+      <button class="item-btn orb-toggle"        data-id="1333" onclick="toggleItem(this)" style="color:#ff3344"><span class="dot" style="background:#ff3344"></span>Red</button>
+      <button class="item-btn orb-toggle"        data-id="1764" onclick="toggleItem(this)" style="color:#888899"><span class="dot" style="background:#888899"></span>Black</button>
+      <button class="item-btn orb-toggle"        data-id="1022" onclick="toggleItem(this)" style="color:#00ff88"><span class="dot" style="background:#00ff88"></span>Green</button>
+      <button class="item-btn orb-toggle"        data-id="84"   onclick="toggleItem(this)" style="color:#4499ff"><span class="dot" style="background:#4499ff"></span>Blue</button>
+      <button class="item-btn orb-toggle"        data-id="1704" onclick="toggleItem(this)" style="color:#aaffaa"><span class="dot" style="background:#aaffaa"></span>Dash Green</button>
+      <button class="item-btn orb-toggle"        data-id="1751" onclick="toggleItem(this)" style="color:#ff44ff"><span class="dot" style="background:#ff44ff"></span>Dash Magenta</button>
+    </div>
+
+    <span class="section-label">Jump Pads</span>
+    <div class="item-grid">
+      <button class="item-btn pad-toggle active" data-id="35"   onclick="toggleItem(this)" style="color:#ffcc00"><span class="dot" style="background:#ffcc00"></span>Yellow</button>
+      <button class="item-btn pad-toggle"        data-id="140"  onclick="toggleItem(this)" style="color:#ff88cc"><span class="dot" style="background:#ff88cc"></span>Pink</button>
+      <button class="item-btn pad-toggle"        data-id="1332" onclick="toggleItem(this)" style="color:#ff3344"><span class="dot" style="background:#ff3344"></span>Red</button>
+    </div>
+
+    <span class="section-label">Gamemode Portals (auto-returns to cube)</span>
+    <div class="item-grid">
+      <button class="item-btn portal-toggle" data-id="13"   onclick="toggleItem(this)" style="color:#88ddff"><span class="dot" style="background:#88ddff"></span>Ship</button>
+      <button class="item-btn portal-toggle" data-id="47"   onclick="toggleItem(this)" style="color:#aaffaa"><span class="dot" style="background:#aaffaa"></span>Ball</button>
+      <button class="item-btn portal-toggle" data-id="111"  onclick="toggleItem(this)" style="color:#ffaaff"><span class="dot" style="background:#ffaaff"></span>UFO</button>
+      <button class="item-btn portal-toggle" data-id="660"  onclick="toggleItem(this)" style="color:#ff8800"><span class="dot" style="background:#ff8800"></span>Wave</button>
+      <button class="item-btn portal-toggle" data-id="745"  onclick="toggleItem(this)" style="color:#ffff88"><span class="dot" style="background:#ffff88"></span>Robot</button>
+      <button class="item-btn portal-toggle" data-id="1331" onclick="toggleItem(this)" style="color:#cc88ff"><span class="dot" style="background:#cc88ff"></span>Spider</button>
+    </div>
+
+    <span class="section-label">Gamemode Section Size</span>
+    <div class="slider-wrap" style="margin-top:6px;">
+      <input type="range" id="sectionSize" min="4" max="32" value="12"
+             oninput="document.getElementById('sectionSizeVal').textContent=this.value">
+      <span class="slider-value" id="sectionSizeVal">12</span>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px;">blocks per gamemode section</div>
+
+    <span class="section-label">Speed Portals</span>
+    <div class="item-grid">
+      <button class="item-btn speed-toggle" data-id="200"  onclick="toggleItem(this)" style="color:#88aaff"><span class="dot" style="background:#88aaff"></span>Slow (0.5x)</button>
+      <button class="item-btn speed-toggle" data-id="201"  onclick="toggleItem(this)" style="color:#aaffaa"><span class="dot" style="background:#aaffaa"></span>Normal (1x)</button>
+      <button class="item-btn speed-toggle" data-id="202"  onclick="toggleItem(this)" style="color:#ffcc00"><span class="dot" style="background:#ffcc00"></span>Fast (1.5x)</button>
+      <button class="item-btn speed-toggle" data-id="203"  onclick="toggleItem(this)" style="color:#ff8800"><span class="dot" style="background:#ff8800"></span>Faster (2x)</button>
+      <button class="item-btn speed-toggle" data-id="1334" onclick="toggleItem(this)" style="color:#ff3344"><span class="dot" style="background:#ff3344"></span>Fastest (3x)</button>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <button class="generate-btn" id="genBtn" onclick="generateLevel()">
+    ▶ Generate Level
+  </button>
+
+  <!-- PREVIEW + OUTPUT -->
+  <div id="preview-section">
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-title">◈ Level Preview</div>
+
+      <div class="level-canvas-wrap">
+        <canvas id="levelCanvas" width="860" height="160"></canvas>
+        <span class="canvas-label">OVERHEAD VIEW</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-num" id="statObjects">0</span>
+          <span class="stat-lbl">Objects</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statLength">0</span>
+          <span class="stat-lbl">Length (blocks)</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statChars">0</span>
+          <span class="stat-lbl">String Chars</span>
+        </div>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-string" id="outputString" onclick="copyString()" title="Click to copy"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="copy-btn" id="copyBtn" onclick="copyString()" style="flex:1">⧉ Copy String</button>
+        <button class="copy-btn" id="dlBtn" onclick="downloadDat()" style="flex:1;border-color:#39ff14;color:#39ff14;">⬇ Download .gmd File</button>
+      </div>
+      <button class="test-btn" onclick="openGame()">▶ Test Level In Browser</button>
+    </div>
+
+    <!-- IMPORT INSTRUCTIONS -->
+    <div class="panel">
+      <div class="panel-title">↑ How To Import</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-text">Copy the level string above using the button.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-text">
+            Install <a href="https://geode-sdk.org" target="_blank">Geode mod loader</a>
+            then get the <strong>GDShare</strong> mod from the in-game mod browser.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-text">
+            In GD, open <strong>My Levels → GDShare icon → Import from string</strong> and paste.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-text">
+            No mods? Back up <code>%localappdata%\GeometryDash\CCLocalLevels.dat</code>,
+            decode it (XOR key 11 + Base64), inject the level block, re-encode, and replace the file.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- GAME OVERLAY -->
+<div id="gameOverlay" class="game-overlay">
+  <div class="game-topbar">
+    <span class="game-title">▶ Level Tester</span>
+    <div class="game-topbar-btns">
+      <button class="game-btn" id="invBtn" onclick="toggleInvincible()" title="Toggle invincible mode">🛡 Invincible: OFF</button>
+      <button class="game-btn success" onclick="restartGame()">↺ Restart</button>
+      <button class="game-btn danger"  onclick="closeGame()">✕ Close</button>
+    </div>
+  </div>
+  <div class="game-canvas-container" id="gameCanvasWrap">
+    <canvas id="gameCanvas"></canvas>
+    <div class="game-hint" id="gameHint">SPACE / TAP to jump &nbsp;·&nbsp; Hold for ship</div>
+  </div>
+</div>
+<script>
+// ─────────────────────────────────────────────────────
+// GD LEVEL GENERATOR  (ported from Python script)
+// ─────────────────────────────────────────────────────
+
+// ─── Object IDs ───
+const OBJ = {
+  // blocks
+  SPIKE:8, BLOCK:1, PLATFORM:2, SPIKE_S:39,
+  // orbs
+  ORB_YELLOW:36, ORB_PINK:141, ORB_RED:1333, ORB_BLACK:1764,
+  ORB_GREEN:1022, ORB_DASH_GREEN:1704, ORB_DASH_MAGENTA:1751,
+  ORB_BLUE:84,   // triggers gravity flip (used in UFO/wave)
+  // pads
+  PAD_YELLOW:35, PAD_PINK:140, PAD_RED:1332,
+  // gamemode portals
+  PORTAL_CUBE:12,   PORTAL_SHIP:13,   PORTAL_BALL:47,
+  PORTAL_UFO:111,   PORTAL_WAVE:660,  PORTAL_ROBOT:745,
+  PORTAL_SPIDER:1331,
+  // speed portals
+  SPEED_SLOW:200, SPEED_NORMAL:201, SPEED_FAST:202, SPEED_FASTER:203, SPEED_FASTEST:1334,
+  // gravity portals
+  GRAVITY_NORMAL:10, GRAVITY_FLIP:11,
+};
+const GROUND_Y = 15, BS = 30;
+
+function makeObj(id, x, y, extras = {}) {
+  let parts = [`1,${id}`, `2,${x}`, `3,${y}`];
+  for (const [k, v] of Object.entries(extras)) parts.push(`${k},${v}`);
+  return parts.join(",");
+}
+
+function genGround(x, len) {
+  return Array.from({length: len}, (_, i) => makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+}
+function genSpikes(x, count) {
+  return Array.from({length: count}, (_, i) => makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS));
+}
+function genGapSpikes(x, gapBlocks) {
+  return Array.from({length: gapBlocks}, (_, i) => makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y));
+}
+function genOrb(x, h, orbId) {
+  return [makeObj(orbId || OBJ.ORB_YELLOW, x, GROUND_Y + h*BS)];
+}
+function genPad(x, padId) {
+  return [makeObj(padId || OBJ.PAD_YELLOW, x, GROUND_Y + BS)];
+}
+function genTower(x, h) {
+  const objs = Array.from({length: h}, (_, i) => makeObj(OBJ.BLOCK, x, GROUND_Y + (i+1)*BS));
+  if (h === 1) objs.push(makeObj(OBJ.SPIKE, x, GROUND_Y + (h+1)*BS));
+  return objs;
+}
+function genPlatform(x, h) {
+  return [
+    makeObj(OBJ.PLATFORM, x,      GROUND_Y + h*BS),
+    makeObj(OBJ.PLATFORM, x + BS, GROUND_Y + h*BS),
+    makeObj(OBJ.SPIKE,    x,      GROUND_Y + (h+1)*BS),
+  ];
+}
+// ─────────────────────────────────────────────────────
+// PER-GAMEMODE SECTION GENERATORS
+// Each returns { objs, xAdvance } — caller updates x
+// ─────────────────────────────────────────────────────
+
+// SHIP — navigate vertically, dodge floating spike rows and ceiling/floor hazards
+function buildShipSection(x, rng, sectionLen) {
+  const objs = [];
+  const TUNNEL_H = 10;                          // 10 blocks tall — plenty of vertical space
+  const CEIL_Y   = GROUND_Y + TUNNEL_H * BS;
+  const FLOOR_Y  = GROUND_Y;
+
+  // Floor and ceiling walls
+  for (let i = 0; i < sectionLen; i++) {
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, FLOOR_Y));
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL_Y + BS));
+  }
+
+  // Floating spike pairs — player must thread between them
+  for (let i = 2; i < sectionLen - 2; i++) {
+    if (rng(0, 3) === 0) {
+      const spikeY = GROUND_Y + rng(2, TUNNEL_H - 3) * BS;  // anywhere in the tunnel
+      objs.push(makeObj(OBJ.SPIKE, x + i*BS, spikeY));               // up spike
+      objs.push(makeObj(OBJ.SPIKE, x + i*BS, spikeY + 3*BS, {4:180})); // down spike 3 above — 2-block gap
+    }
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+// BALL — gravity flip mechanic, alternating floor/ceiling spikes
+function buildBallSection(x, rng, sectionLen) {
+  const objs = [];
+  const TUNNEL_H = 8;
+  const CEIL_Y   = GROUND_Y + TUNNEL_H * BS;
+
+  for (let i = 0; i < sectionLen; i++) {
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL_Y + BS));
+  }
+
+  // Alternating floor/ceiling spikes — must flip gravity to avoid
+  let onFloor = true;
+  for (let i = 2; i < sectionLen - 1; i += 2) {
+    if (rng(0, 2) !== 0) {
+      if (onFloor) {
+        objs.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS));
+      } else {
+        objs.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL_Y, {4: 180}));
+      }
+      onFloor = !onFloor;
+    }
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+// UFO — small taps to fly, obstacles at multiple heights
+function buildUFOSection(x, rng, sectionLen) {
+  const objs = [];
+  const TUNNEL_H = 11;                          // tallest tunnel — UFO has the most vertical control
+  const CEIL_Y   = GROUND_Y + TUNNEL_H * BS;
+
+  for (let i = 0; i < sectionLen; i++) {
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL_Y + BS));
+  }
+
+  // Vertical spike barriers with a 2-block gap — player must position at the right height
+  for (let i = 3; i < sectionLen - 2; i += 3) {
+    if (rng(0, 2) !== 0) {
+      const gapStart = rng(2, TUNNEL_H - 3);
+      for (let row = 1; row < TUNNEL_H; row++) {
+        if (row < gapStart || row > gapStart + 1) {
+          objs.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + row*BS));
+        }
+      }
+    }
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+// WAVE — tight angled movement, deliberately narrower than others
+function buildWaveSection(x, rng, sectionLen) {
+  const objs = [];
+  const TUNNEL_H = 6;                           // wave is tight by design, but still bigger than before
+  const CEIL_Y   = GROUND_Y + TUNNEL_H * BS;
+
+  for (let i = 0; i < sectionLen; i++) {
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL_Y + BS));
+  }
+
+  // Alternating floor/ceiling spikes that create a diagonal weave
+  for (let i = 1; i < sectionLen - 1; i++) {
+    const floorExtra = Math.floor(i / 3) % 2 === 0 ? 0 : 1;
+    if (rng(0, 3) === 0) {
+      objs.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + (1 + floorExtra)*BS));
+      objs.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL_Y - floorExtra*BS, {4: 180}));
+    }
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+// SPIDER — teleports to opposite surface, floor/ceiling spike patterns
+function buildSpiderSection(x, rng, sectionLen) {
+  const objs = [];
+  const TUNNEL_H = 8;
+  const CEIL_Y   = GROUND_Y + TUNNEL_H * BS;
+
+  for (let i = 0; i < sectionLen; i++) {
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+    objs.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL_Y + BS));
+  }
+
+  for (let i = 2; i < sectionLen - 1; i += 2) {
+    if (rng(0, 2) !== 0) {
+      if (rng(0,1) === 0) {
+        objs.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS));
+      } else {
+        objs.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL_Y, {4: 180}));
+      }
+    }
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+// ROBOT — bigger jumps than cube, so wider gaps and taller towers are fair
+function buildRobotSection(x, rng, sectionLen, difficulty) {
+  const objs = [];
+  const bigGapMax = difficulty === "hard" ? 6 : difficulty === "medium" ? 5 : 4;
+
+  // Start with ground
+  objs.push(...genGround(x, 3));
+  let lx = x + 3 * BS;
+  const end = x + sectionLen * BS;
+
+  while (lx < end - 4 * BS) {
+    const p = rng(0, 2);
+    if (p === 0) {
+      // Big gap — robot can jump farther
+      const gap = rng(3, bigGapMax);
+      objs.push(...genGapSpikes(lx, gap));
+      lx += gap * BS;
+      objs.push(...genGround(lx, 3));
+      lx += 3 * BS;
+    } else if (p === 1) {
+      // Tall tower — robot can jump higher (up to 3 blocks)
+      const h = rng(2, 3);
+      objs.push(...genGround(lx, 4));
+      objs.push(...Array.from({length: h}, (_, i) => makeObj(OBJ.BLOCK, lx + BS, GROUND_Y + (i+1)*BS)));
+      lx += 4 * BS;
+    } else {
+      // Normal flat
+      const flat = rng(2, 4);
+      objs.push(...genGround(lx, flat));
+      lx += flat * BS;
+    }
+  }
+  // Fill rest with ground
+  if (lx < end) {
+    objs.push(...genGround(lx, Math.ceil((end - lx) / BS)));
+  }
+  return { objs, xAdvance: sectionLen * BS };
+}
+
+const PORTAL_TO_MODE = {
+  [OBJ.PORTAL_SHIP]:   "ship",
+  [OBJ.PORTAL_BALL]:   "ball",
+  [OBJ.PORTAL_UFO]:    "ufo",
+  [OBJ.PORTAL_WAVE]:   "wave",
+  [OBJ.PORTAL_ROBOT]:  "robot",
+  [OBJ.PORTAL_SPIDER]: "spider",
+};
+
+function buildModeSection(mode, x, rng, sectionLen, difficulty) {
+  switch (mode) {
+    case "ship":   return buildShipSection(x, rng, sectionLen);
+    case "ball":   return buildBallSection(x, rng, sectionLen);
+    case "ufo":    return buildUFOSection(x, rng, sectionLen);
+    case "wave":   return buildWaveSection(x, rng, sectionLen);
+    case "robot":  return buildRobotSection(x, rng, sectionLen, difficulty);
+    case "spider": return buildSpiderSection(x, rng, sectionLen);
+    default:       return { objs: genGround(x, sectionLen), xAdvance: sectionLen * BS };
+  }
+}
+
+function genSpeedPortal(x, speedId) {
+  return [makeObj(speedId, x, GROUND_Y + BS)];
+}
+
+// Simple seeded RNG (mulberry32)
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return function(min, max) {
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    const r = ((t ^ t >>> 14) >>> 0) / 4294967296;
+    return min + Math.floor(r * (max - min + 1));
+  };
+}
+
+// ─────────────────────────────────────────────────────
+// PHYSICS CONSTANTS  (GD cube mode at speed 1x)
+// ─────────────────────────────────────────────────────
+// Horizontal speed:  ~8.4 blocks/sec  → ~0.252 blocks/frame @30fps
+// Jump height:       ~3.5 blocks peak
+// Max jumpable gap:  ~4 blocks at full speed
+// Max jumpable wall: ~3 blocks tall (player height = 1 block)
+// ─────────────────────────────────────────────────────
+
+const PLAYER_H       = 1;   // player is 1 block tall
+const MAX_JUMP_H     = 2;   // max blocks high player can jump over
+const MAX_GAP_EASY   = 4;   // max gap in blocks (easy)
+const MAX_GAP_MED    = 3;   // max gap in blocks (medium — tighter timing)
+const MAX_GAP_HARD   = 3;   // hard still capped — just less recovery time
+const MIN_FLAT_AFTER_HARD = 2; // min flat blocks of recovery after hard section
+
+// Validate a segment before adding it — returns true if safe to place
+function validateSegment(type, params, state) {
+  const { lastObstacle, consecutiveHard, airTime } = state;
+
+  // RULE 1: Never place two consecutive impossible obstacles without recovery
+  if (consecutiveHard >= 2 && type !== "flat" && type !== "orb" && type !== "pad") return false;
+
+  // RULE 2: Gap must be jumpable — player can jump at most MAX_GAP blocks
+  if (type === "gap") {
+    if (params.gap > state.maxGap) return false;
+  }
+
+  // RULE 3: Tower must be jumpable — max height player can clear
+  if (type === "tower") {
+    if (params.height > MAX_JUMP_H) return false;
+  }
+
+  // RULE 4: Spikes after a gap are unfair (no landing space)
+  if (type === "spikes" && lastObstacle === "gap") return false;
+
+  // RULE 5: Gap after gap with no flat recovery is impossible
+  if (type === "gap" && lastObstacle === "gap") return false;
+
+  // RULE 6: Tower immediately after gap — player has no run-up
+  if (type === "tower" && lastObstacle === "gap") return false;
+
+  // RULE 7: Orb must have a clear ceiling — don't stack orb + platform too close
+  // (handled by always giving orb 4+ blocks vertical clearance in genOrb)
+
+  return true;
+}
+
+function buildLevel(seed, numSegs, difficulty, patternPool, config) {
+  config = config || {};
+  const rng = makeRng(seed);
+  const choice = (arr) => arr[rng(0, arr.length - 1)];
+
+  const maxGap     = {easy: MAX_GAP_EASY, medium: MAX_GAP_MED, hard: MAX_GAP_HARD}[difficulty];
+  const spikeMax   = {easy:1, medium:2, hard:3}[difficulty];
+  const towerRange = {easy:[1,1], medium:[1,2], hard:[2,2]}[difficulty];
+
+  // Orb pool — only include enabled orbs
+  const enabledOrbs = config.orbs && config.orbs.length > 0
+    ? config.orbs
+    : [OBJ.ORB_YELLOW];
+
+  // Pad pool
+  const enabledPads = config.pads && config.pads.length > 0
+    ? config.pads
+    : [OBJ.PAD_YELLOW];
+
+  // Gamemode portal pool
+  const enabledPortals = config.portals && config.portals.length > 0
+    ? config.portals : [];
+
+  // Speed portal pool
+  const enabledSpeeds = config.speeds && config.speeds.length > 0
+    ? config.speeds : [];
+
+  let objects = [];
+  let x = 120;
+  let currentMode = "cube";
+
+  let state = {
+    lastObstacle: "flat",
+    consecutiveHard: 0,
+    maxGap,
+    currentMode,
+    blocksSinceSpikeTower: 99, // tracks distance since last 1-block spike tower
+  };
+
+  objects.push(...genGround(x, 6));
+  x += 6 * BS;
+
+  const patterns = patternPool || ["flat","flat","spikes","tower","gap","orbChallenge","padChallenge"];
+
+  // ── Per-orb challenge builders ──
+  // Each orb has unique physics — the obstacle after it is designed around that physics
+
+  function placeOrbChallenge() {
+    const orbId = choice(enabledOrbs);
+
+    // YELLOW ORB — standard jump boost, bigger than normal jump
+    // → obstacle: 3-spike wall (impossible without orb boost)
+    if (orbId === OBJ.ORB_YELLOW) {
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      objects.push(...genGround(x, 5));
+      objects.push(...genSpikes(x + BS, 3));
+      x += 5 * BS;
+
+    // PINK ORB — weaker jump, smaller boost than yellow
+    // → obstacle: gap of exactly 2 blocks (cleared with pink, too far with a normal jump from ground)
+    } else if (orbId === OBJ.ORB_PINK) {
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 1, orbId)); // low height — must click at right moment
+      x += 2 * BS;
+      objects.push(...genGround(x, 1));
+      x += 1 * BS;
+      objects.push(...genGapSpikes(x, 2)); // 2-block gap right after — needs pink timing
+      x += 2 * BS;
+      objects.push(...genGround(x, 2));
+      x += 2 * BS;
+
+    // RED ORB — reverses gravity briefly (sends player upward hard then back down)
+    // → obstacle: ceiling spike the player would normally hit, avoidable only via red orb arc
+    } else if (orbId === OBJ.ORB_RED) {
+      const CEIL = GROUND_Y + 4 * BS;
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      // Ceiling block wall — red orb sends player on arc that clears over ground obstacles
+      // Place a ground wall the player would hit without the arc
+      objects.push(...genGround(x, 5));
+      for (let col = 1; col <= 3; col++)
+        objects.push(makeObj(OBJ.BLOCK, x + col*BS, GROUND_Y + BS),
+                     makeObj(OBJ.BLOCK, x + col*BS, GROUND_Y + 2*BS));
+      x += 5 * BS;
+
+    // BLACK ORB — inverts gravity until next black orb (toggle)
+    // → place two black orbs: one to flip gravity, ceiling spikes while flipped, one to unflip
+    } else if (orbId === OBJ.ORB_BLACK) {
+      const CEIL = GROUND_Y + 5 * BS;
+      const flipLen = rng(4, 7);
+      // First black orb — activates gravity flip
+      objects.push(...genGround(x, 2));
+      objects.push(makeObj(OBJ.BLOCK, x, CEIL + BS)); // ceiling
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      // Flipped section — player walks on ceiling, floor spikes are now above them
+      for (let i = 0; i < flipLen; i++) {
+        objects.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL + BS)); // ceiling to walk on
+        if (i > 0 && i < flipLen - 1 && rng(0,2) === 0)
+          objects.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS)); // floor spikes (now "above")
+      }
+      x += flipLen * BS;
+      // Second black orb — restores gravity
+      objects.push(...genOrb(x, 2, orbId));
+      objects.push(...genGround(x, 3));
+      x += 3 * BS;
+
+    // GREEN ORB — reverses gravity on click (like blue but stays reversed only while held)
+    // → tight ceiling + floor corridor requiring gravity switch to navigate
+    } else if (orbId === OBJ.ORB_GREEN) {
+      const CEIL = GROUND_Y + 4 * BS;
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      for (let i = 0; i < 5; i++) {
+        objects.push(makeObj(OBJ.BLOCK, x + i*BS, GROUND_Y));
+        objects.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL + BS));
+        // Alternating floor/ceiling spikes — must swap gravity
+        if (i % 2 === 0) objects.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS));
+        else             objects.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL, {4: 180}));
+      }
+      x += 5 * BS;
+
+    // BLUE ORB — flips gravity permanently, player lands on ceiling
+    } else if (orbId === OBJ.ORB_BLUE) {
+      const CEIL = GROUND_Y + 6 * BS;
+      const flipLen = rng(5, 8);
+
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+
+      // Ceiling section — player walks upside-down on ceiling
+      for (let i = 0; i < flipLen; i++) {
+        objects.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL + BS));
+        if (i > 0 && i < flipLen - 1 && rng(0, 2) === 0)
+          objects.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL, {4: 180}));
+      }
+      x += flipLen * BS;
+
+      // Blue (gravity restore) portal at end of flipped section — stacked floor to ceiling
+      for (let row = 1; row <= 6; row++)
+        objects.push(makeObj(OBJ.GRAVITY_NORMAL, x, GROUND_Y + row * BS));
+      objects.push(...genGround(x, 4));
+      x += 4 * BS;
+
+    // DASH GREEN ORB — dashes forward, no gravity change
+    } else if (orbId === OBJ.ORB_DASH_GREEN) {
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      const dashGap = 5;
+      objects.push(...genGapSpikes(x, dashGap));
+      x += dashGap * BS;
+      objects.push(...genGround(x, 2));
+      x += 2 * BS;
+
+    // DASH MAGENTA ORB — dashes forward and flips gravity, player lands on ceiling
+    } else if (orbId === OBJ.ORB_DASH_MAGENTA) {
+      const CEIL = GROUND_Y + 6 * BS;
+      const flipLen = rng(4, 7);
+
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+
+      // Flipped section — player on ceiling, spikes point down
+      for (let i = 0; i < flipLen; i++) {
+        objects.push(makeObj(OBJ.BLOCK, x + i*BS, CEIL + BS));
+        if (i > 0 && i < flipLen - 1 && rng(0, 2) === 0)
+          objects.push(makeObj(OBJ.SPIKE, x + i*BS, CEIL, {4: 180}));
+        if (i > 0 && i < flipLen - 1 && rng(0, 3) === 0)
+          objects.push(makeObj(OBJ.SPIKE, x + i*BS, GROUND_Y + BS));
+      }
+      x += flipLen * BS;
+
+      // Yellow (gravity restore) portal stacked floor to ceiling at end of section
+      for (let row = 1; row <= 6; row++)
+        objects.push(makeObj(OBJ.GRAVITY_NORMAL, x, GROUND_Y + row * BS));
+      objects.push(...genGround(x, 4));
+      x += 4 * BS;
+
+    // Fallback — yellow behaviour
+    } else {
+      objects.push(...genGround(x, 2));
+      objects.push(...genOrb(x + BS, 2, orbId));
+      x += 2 * BS;
+      objects.push(...genGround(x, 5));
+      objects.push(...genSpikes(x + BS, 3));
+      x += 5 * BS;
+    }
+  }
+
+  // Helper: pad challenge — pad before impossible gap
+  function placePadThenImpossibleGap() {
+    const padId = choice(enabledPads);
+    objects.push(...genGround(x, 2));
+    objects.push(...genPad(x + BS, padId));
+    x += 2 * BS;
+
+    // Gap size depends on pad strength:
+    // Pink   = weakest launch  → smallest impossible gap (maxGap)
+    // Yellow = medium launch   → medium impossible gap (maxGap + 1)
+    // Red    = strongest launch → widest impossible gap (maxGap + 2)
+    const impossibleGap =
+      padId === OBJ.PAD_PINK   ? maxGap :
+      padId === OBJ.PAD_YELLOW ? maxGap + 1 :
+      /* PAD_RED */               maxGap + 2;
+
+    objects.push(...genGapSpikes(x, impossibleGap));
+    x += impossibleGap * BS;
+    objects.push(...genGround(x, 3));
+    x += 3 * BS;
+  }
+
+  for (let i = 0; i < numSegs; i++) {
+
+    // ── Randomly inject gamemode portal section ──
+    if (enabledPortals.length > 0 && rng(0,10) === 0 && state.lastObstacle === "flat") {
+      const portalId = choice(enabledPortals);
+      const mode = PORTAL_TO_MODE[portalId] || "cube";
+      const baseSize = parseInt(document.getElementById("sectionSize")?.value || 12);
+      const sectionLen = baseSize + rng(-2, 2); // slight variation around chosen size
+
+      // Entry portal tower — stacked from floor to above max jump height so player MUST enter
+      const PORTAL_TOWER_H = 5; // 5 blocks tall, well above any jump
+      for (let row = 1; row <= PORTAL_TOWER_H; row++)
+        objects.push(makeObj(portalId, x, GROUND_Y + row * BS));
+      x += BS;
+
+      // Build mode-specific section
+      const { objs, xAdvance } = buildModeSection(mode, x, rng, sectionLen, difficulty);
+      objects.push(...objs);
+      x += xAdvance;
+
+      // Return-to-cube portal tower + recovery ground
+      for (let row = 1; row <= 5; row++)
+        objects.push(makeObj(OBJ.PORTAL_CUBE, x, GROUND_Y + row * BS));
+      objects.push(...genGround(x, 4));
+      x += 4 * BS;
+
+      state.lastObstacle = "flat";
+      state.consecutiveHard = 0;
+      continue;
+    }
+
+    // ── Randomly inject speed portal ──
+    if (enabledSpeeds.length > 0 && rng(0,15) === 0 && state.lastObstacle === "flat") {
+      const speedId = choice(enabledSpeeds);
+      objects.push(...genGround(x, 3));
+      objects.push(...genSpeedPortal(x + BS, speedId));
+      x += 3 * BS;
+      state.lastObstacle = "flat";
+      continue;
+    }
+
+    let attempts = 0;
+    let placed = false;
+
+    while (!placed && attempts < 20) {
+      attempts++;
+      const p = choice(patterns);
+
+      if (p === "flat") {
+        const c = rng(2, 5);
+        objects.push(...genGround(x, c));
+        x += c * BS;
+        state.lastObstacle = "flat";
+        state.consecutiveHard = 0;
+        state.blocksSinceSpikeTower += c;
+        placed = true;
+
+      } else if (p === "orbChallenge") {
+        if (state.lastObstacle === "gap" || state.consecutiveHard >= 2) continue;
+        placeOrbChallenge();
+        state.lastObstacle = "spikes";
+        state.consecutiveHard = 0;
+        state.blocksSinceSpikeTower += 8;
+        placed = true;
+
+      } else if (p === "padChallenge") {
+        if (state.lastObstacle === "gap" || state.consecutiveHard >= 2) continue;
+        placePadThenImpossibleGap();
+        state.lastObstacle = "gap";
+        state.consecutiveHard = 0;
+        state.blocksSinceSpikeTower += 8;
+        placed = true;
+
+      } else if (p === "spikes") {
+        const c = rng(1, spikeMax);
+        if (!validateSegment("spikes", { count: c }, state)) continue;
+        objects.push(...genGround(x, c + 2));
+        objects.push(...genSpikes(x + BS, c));
+        x += (c + 2) * BS;
+        state.lastObstacle = "spikes";
+        state.consecutiveHard = c > 1 ? state.consecutiveHard + 1 : 0;
+        state.blocksSinceSpikeTower += c + 2;
+        placed = true;
+
+      } else if (p === "tower") {
+        const h = rng(towerRange[0], towerRange[1]);
+        if (!validateSegment("tower", { height: h }, state)) continue;
+        // RULE: if this is a 1-block tower (gets a spike on top), need 3+ blocks since last one
+        if (h === 1 && state.blocksSinceSpikeTower < 3) continue;
+        objects.push(...genGround(x, 4));
+        objects.push(...genTower(x + 2 * BS, h));
+        x += 4 * BS;
+        state.lastObstacle = "tower";
+        state.consecutiveHard = h >= 2 ? state.consecutiveHard + 1 : 0;
+        state.blocksSinceSpikeTower = h === 1 ? 0 : state.blocksSinceSpikeTower + 4;
+        placed = true;
+
+      } else if (p === "gap") {
+        const gap = rng(1, maxGap);
+        if (!validateSegment("gap", { gap }, state)) continue;
+        objects.push(...genGround(x, 2));
+        x += 2 * BS;
+        objects.push(...genGapSpikes(x, gap));
+        x += gap * BS;
+        objects.push(...genGround(x, 2));
+        x += 2 * BS;
+        state.lastObstacle = "gap";
+        state.consecutiveHard = gap >= maxGap ? state.consecutiveHard + 1 : 0;
+        state.blocksSinceSpikeTower += gap + 4;
+        placed = true;
+      }
+    }
+
+    if (!placed) {
+      objects.push(...genGround(x, 3));
+      x += 3 * BS;
+      state.lastObstacle = "flat";
+      state.consecutiveHard = 0;
+    }
+  }
+
+  objects.push(...genGround(x, 8));
+  return { objects, totalX: x + 8 * BS };
+}
+
+// ─────────────────────────────────────────────────────
+// DECORATION PASS — verified no-hitbox IDs from in-game testing
+// ─────────────────────────────────────────────────────
+
+const DECO = {
+  LAMP_T:16, LAMP_M:17,                              // orb lamp posts
+  GRASS_A:18, GRASS_B:19, GRASS_C:20, GRASS_D:21,   // grass/spike rows
+  CIRCLE_FILL:50, CIRCLE_OUT:51,                     // circles
+  HEART:52, DIAMOND:53, STAR:54,                     // small shapes
+  GEAR_LG:85, GEAR_MD:86, GEAR_SM:87,                // gears
+  CHAIN_A:106, CHAIN_B:107, CHAIN_C:109,             // chain lamps
+  PIXEL_A:112, PIXEL_B:113, PIXEL_C:114, PIXEL_D:115,// pixel skyline
+  PAPER_A:123, PAPER_B:124, PAPER_C:125,             // origami shapes
+  PAPER_D:126, PAPER_E:127, PAPER_F:128,
+  CLOUD_LG:130, CLOUD_SM:131,                        // clouds
+  ARROW:132, EXCLAIM:133, DIAMOND2:134,              // icons
+  GEAR_RING_LG:137, GEAR_RING_MD:138, GEAR_RING_SM:139, // gear rings
+  XMARK:150,                                         // X mark
+  ROCKET_A:151, ROCKET_B:152, ROCKET_C:153,          // rockets
+  NINJA_STAR:154, NINJA_SM:155,                      // ninja stars
+  WHEEL_LG:180, WHEEL_MD:181, WHEEL_SM:182,          // wheels
+  GEAR_OUT_LG:222, GEAR_OUT_MD:223, GEAR_OUT_SM:224, // outlined gears
+  HOOK_A:225, HOOK_B:226,                            // hooks
+  PENT:227, HOUSE:228,                               // pentagon/house
+  HEX_LG:229, HEX_SM:230,                           // hexagons
+  PIX_A:233, PIX_B:234, PIX_C:235,                  // pixel blocks
+  RING_LG:236,                                       // large ring
+  CROSS_A:238, CROSS_B:239, CROSS_C:240,            // crosses
+  CROSS_D:241, CROSS_E:242,
+  GRID_A:280, GRID_B:281, GRID_C:282,               // grid shapes
+  SHAPE_A:283, SHAPE_B:284, SHAPE_C:285,
+  // ── Pixel/3DL bar & corner pieces (548–643, 669–674) ──
+  // Diagonal bars (various sizes & styles)
+  BAR_A:548, BAR_B:549, BAR_C:550, BAR_D:551,
+  BAR_E:552, BAR_F:553, BAR_G:554, BAR_H:555,
+  BAR_I:556, BAR_J:557, BAR_K:558,
+  // Corner/pixel pieces
+  COR_A:559, COR_B:560, COR_C:561, COR_D:562,
+  COR_E:563, COR_F:564, COR_G:565, COR_H:566,
+  COR_I:567, COR_J:568, COR_K:569, COR_L:570,
+  COR_M:571, COR_N:572, COR_O:573, COR_P:574,
+  COR_Q:575, COR_R:576, COR_S:577,
+  // White/light rectangles & corners
+  RECT_A:578, RECT_B:579, RECT_C:580, RECT_D:581,
+  RECT_E:582, RECT_F:583, RECT_G:584, RECT_H:585,
+  RECT_I:586, RECT_J:587, RECT_K:588, RECT_L:589,
+  RECT_M:590,
+  // Grid-pattern bars
+  GRID_BAR_A:591, GRID_BAR_B:592, GRID_BAR_C:593,
+  GRID_BAR_D:594, GRID_BAR_E:595, GRID_BAR_F:596,
+  GRID_BAR_G:597, GRID_BAR_H:598, GRID_BAR_I:599,
+  GRID_BAR_J:600,
+  // ⚠ IDs 601-620 REMOVED — triangle corners + white bar slopes have hitboxes (verified in-game)
+  // Brick bars + dark pixel blocks
+  BRICK_A:621, BRICK_B:622, BRICK_C:623, BRICK_D:624,
+  BRICK_E:625, BRICK_F:626, BRICK_G:627, BRICK_H:628,
+  // Dark pixel blocks + brick bars
+  DPIX_A:629, DPIX_B:630, DPIX_C:631, DPIX_D:632,
+  DPIX_E:633, DPIX_F:634, DPIX_G:635, DPIX_H:636,
+  DPIX_I:637, DPIX_J:638,
+  // Dark crosses
+  DCROSS_A:639, DCROSS_B:640, DCROSS_C:641,
+  DCROSS_D:642, DCROSS_E:643,
+  // Dark pixel steps + triangles
+  STEP_A:669, STEP_B:670, STEP_C:671, STEP_D:672,
+  TRI2_A:673, TRI2_B:674,
+};
+
+function deco(id, x, y, { layer=2, opacity=0.5, rot=0, col1=null, col2=null, sx=1, sy=1 } = {}) {
+  const e = { 20: layer, 21: 1, 6: opacity };
+  if (rot)      e[5]   = rot;
+  if (col1)     e[41]  = col1;
+  if (col2)     e[42]  = col2;
+  if (sx !== 1) e[128] = sx;
+  if (sy !== 1) e[129] = sy;
+  return makeObj(id, x, y, e);
+}
+
+const C = {
+  CYAN:10, ORANGE:11, PINK:12, GREEN:13,
+  PURPLE:14, YELLOW:15, RED:16, BLUE:17,
+  WHITE:18, GREY:19,
+};
+
+function decorateLevel(objects, totalX, seed, cfg = {}) {
+  const rng  = makeRng(seed + 9999);
+  const d    = [];
+  const pick = arr => arr[rng(0, arr.length - 1)];
+  const cols = [C.CYAN,C.ORANGE,C.PINK,C.GREEN,C.PURPLE,C.YELLOW,C.RED,C.BLUE];
+
+  // spacing helper: base * multiplier, rounded to whole blocks
+  const sp = (base, mult) => Math.max(4, Math.round(base * mult)) * BS;
+
+  // ── Safe pixel/bar pieces — 601-620 (slopes with hitboxes) excluded ──
+  const bgBars = [
+    DECO.BAR_A,DECO.BAR_B,DECO.BAR_C,DECO.BAR_D,DECO.BAR_E,
+    DECO.BAR_F,DECO.BAR_G,DECO.BAR_H,DECO.BAR_I,DECO.BAR_J,DECO.BAR_K,
+    DECO.GRID_BAR_A,DECO.GRID_BAR_B,DECO.GRID_BAR_C,DECO.GRID_BAR_D,
+    DECO.GRID_BAR_E,DECO.GRID_BAR_F,DECO.GRID_BAR_G,
+    DECO.BRICK_A,DECO.BRICK_B,DECO.BRICK_C,DECO.BRICK_D,
+    DECO.DPIX_A,DECO.DPIX_B,DECO.DPIX_C,DECO.DPIX_D,DECO.DPIX_E,
+    DECO.RECT_A,DECO.RECT_B,DECO.RECT_C,DECO.RECT_D,DECO.RECT_E,
+  ];
+  // Safe corner/accent pieces — no slopes
+  const accPieces = [
+    DECO.COR_A,DECO.COR_B,DECO.COR_C,DECO.COR_D,DECO.COR_E,
+    DECO.COR_F,DECO.COR_G,DECO.COR_H,DECO.COR_I,DECO.COR_J,
+    DECO.STEP_A,DECO.STEP_B,DECO.STEP_C,DECO.STEP_D,
+    DECO.TRI2_A,DECO.TRI2_B,
+    DECO.DCROSS_A,DECO.DCROSS_B,DECO.DCROSS_C,
+  ];
+
+  // ═══════════════════════════════════════════════════
+  // LAYER 1 — FAR BACKGROUND
+  // ═══════════════════════════════════════════════════
+
+  if (cfg.clouds?.on !== false) {
+    const step = sp(24, cfg.clouds?.spacing ?? 1);
+    for (let x = 200; x < totalX - 5*BS; x += step) {
+      d.push(deco(rng(0,1)?DECO.CLOUD_LG:DECO.CLOUD_SM, x, GROUND_Y + 10*BS,
+        {layer:1, opacity:0.10, col1:pick([C.CYAN,C.BLUE,C.PURPLE,C.WHITE]), sx:rng(2,3), sy:2}));
+    }
+  }
+
+  if (cfg.gearrings?.on !== false) {
+    const step = sp(28, cfg.gearrings?.spacing ?? 1);
+    for (let x = 350, band = 0; x < totalX - 8*BS; x += step, band++) {
+      const y = (band % 2 === 0) ? GROUND_Y + 9*BS : GROUND_Y + 7*BS;
+      d.push(deco(pick([DECO.GEAR_RING_LG,DECO.GEAR_OUT_LG,DECO.RING_LG]), x, y,
+        {layer:1, opacity:0.08, col1:pick(cols), rot:rng(0,359), sx:3, sy:3}));
+    }
+  }
+
+  if (cfg.bgbars?.on !== false) {
+    const step = sp(20, cfg.bgbars?.spacing ?? 1);
+    for (let x = 260, band = 0; x < totalX - 4*BS; x += step, band++) {
+      const y = (band % 3 === 0) ? GROUND_Y + 7*BS : (band % 3 === 1) ? GROUND_Y + 5*BS : GROUND_Y + 9*BS;
+      d.push(deco(pick(bgBars), x, y,
+        {layer:1, opacity:0.09, col1:pick(cols), rot:rng(0,1)*180, sx:2, sy:2}));
+    }
+  }
+
+  // ═══════════════════════════════════════════════════
+  // LAYER 2 — MID BACKGROUND
+  // ═══════════════════════════════════════════════════
+
+  if (cfg.midgears?.on !== false) {
+    const step = sp(20, cfg.midgears?.spacing ?? 1);
+    for (let x = 220; x < totalX - 4*BS; x += step) {
+      d.push(deco(pick([DECO.GEAR_LG, DECO.GEAR_OUT_MD, DECO.WHEEL_LG]),
+        x, GROUND_Y + 5*BS,
+        {layer:2, opacity:0.20, col1:pick(cols), rot:rng(0,359)}));
+    }
+  }
+
+  if (cfg.skyline?.on !== false) {
+    const step = sp(6, cfg.skyline?.spacing ?? 1);
+    for (let x = 150; x < totalX - 2*BS; x += step) {
+      d.push(deco(pick([DECO.PIXEL_A,DECO.PIXEL_B,DECO.PIXEL_C,DECO.PIXEL_D]),
+        x, GROUND_Y + 2*BS,
+        {layer:2, opacity:0.30, col1:pick([C.CYAN,C.BLUE,C.PURPLE,C.GREEN])}));
+    }
+  }
+
+  // ═══════════════════════════════════════════════════
+  // LAYER 3 — NEAR BACKGROUND
+  // ═══════════════════════════════════════════════════
+
+  if (cfg.lamps?.on !== false) {
+    const step = sp(16, cfg.lamps?.spacing ?? 1);
+    for (let x = 180; x < totalX - 2*BS; x += step) {
+      d.push(deco(DECO.LAMP_T, x, GROUND_Y + BS,
+        {layer:3, opacity:0.85, col1:pick([C.YELLOW,C.CYAN,C.ORANGE,C.WHITE])}));
+    }
+  }
+
+  if (cfg.chains?.on !== false) {
+    const lampStep = sp(16, cfg.lamps?.spacing ?? 1);
+    const step     = sp(16, cfg.chains?.spacing ?? 1);
+    for (let x = 180 + lampStep / 2; x < totalX - 2*BS; x += step) {
+      d.push(deco(pick([DECO.CHAIN_A,DECO.CHAIN_B,DECO.CHAIN_C]),
+        x, GROUND_Y + BS,
+        {layer:3, opacity:0.65, col1:pick([C.CYAN,C.GREEN,C.ORANGE])}));
+    }
+  }
+
+  if (cfg.grass?.on !== false) {
+    const step = sp(6, cfg.grass?.spacing ?? 1);
+    for (let x = 150; x < totalX - BS; x += step) {
+      d.push(deco(pick([DECO.GRASS_A,DECO.GRASS_B,DECO.GRASS_C,DECO.GRASS_D]),
+        x, GROUND_Y + BS,
+        {layer:3, opacity:0.55, col1:pick([C.CYAN,C.GREEN,C.PURPLE,C.BLUE])}));
+    }
+  }
+
+  if (cfg.accents?.on !== false) {
+    const step = sp(20, cfg.accents?.spacing ?? 1);
+    for (let x = 280; x < totalX - BS; x += step) {
+      d.push(deco(pick([DECO.STAR, DECO.DIAMOND, DECO.HEART, DECO.CIRCLE_FILL]),
+        x, GROUND_Y + 4*BS,
+        {layer:3, opacity:0.45, col1:pick(cols), rot:0}));
+    }
+  }
+
+  return d;
+}
+
+// ─────────────────────────────────────────────────────
+// ENCODE  (zlib-like via pako / fallback to raw)
+// We can't do real zlib in pure browser without a lib,
+// so we produce the raw object string (still importable
+// via tools that accept raw strings, or the Python script
+// handles encoding).
+// ─────────────────────────────────────────────────────
+
+function applyCoolStyle(objects) {
+  // Replace "1," (block id) with "175," and "1,8," (spike id) with "1,177,"
+  // Object strings look like: "1,1,2,x,3,y,..." where key 1 = object id
+  return objects.map(obj => {
+    // Each object string starts with "1,<id>,2,..."
+    // We only swap the gameplay objects (blocks=1, spikes=8), not deco
+    return obj
+      .replace(/^1,8,/,   '1,177,')   // spike  8 → 177
+      .replace(/^1,39,/,  '1,177,')   // spike 39 → 177  (SPIKE_S variant)
+      .replace(/^1,1,/,   '1,175,')   // block  1 → 175
+      .replace(/^1,2,/,   '1,175,');  // platform 2 → 175
+  });
+}
+
+function encodeLevelString(objects) {
+  // Raw GD object string — works with GDLE & most editors
+  return objects.join(";") + ";";
+}
+
+// ─────────────────────────────────────────────────────
+// DRAW PREVIEW
+// ─────────────────────────────────────────────────────
+
+const COLORS = {
+  [OBJ.BLOCK]:          "#3a7bd5",
+  [OBJ.PLATFORM]:       "#5a9bf0",
+  [OBJ.SPIKE]:          "#ff4060",
+  [OBJ.SPIKE_S]:        "#ff4060",
+  // orbs
+  [OBJ.ORB_YELLOW]:     "#ffcc00",
+  [OBJ.ORB_PINK]:       "#ff88cc",
+  [OBJ.ORB_RED]:        "#ff3344",
+  [OBJ.ORB_BLACK]:      "#888899",
+  [OBJ.ORB_GREEN]:      "#00ff88",
+  [OBJ.ORB_BLUE]:       "#4499ff",
+  [OBJ.ORB_DASH_GREEN]: "#aaffaa",
+  [OBJ.ORB_DASH_MAGENTA]:"#ff44ff",
+  // pads
+  [OBJ.PAD_YELLOW]:     "#ff8c00",
+  [OBJ.PAD_PINK]:       "#ff66aa",
+  [OBJ.PAD_RED]:        "#cc2233",
+  // portals
+  [OBJ.PORTAL_CUBE]:    "#ffffff",
+  [OBJ.PORTAL_SHIP]:    "#88ddff",
+  [OBJ.PORTAL_BALL]:    "#aaffaa",
+  [OBJ.PORTAL_UFO]:     "#ffaaff",
+  [OBJ.PORTAL_WAVE]:    "#ff8800",
+  [OBJ.PORTAL_ROBOT]:   "#ffff88",
+  [OBJ.PORTAL_SPIDER]:  "#cc88ff",
+  // speeds
+  [OBJ.SPEED_SLOW]:     "#88aaff",
+  [OBJ.SPEED_NORMAL]:   "#aaffaa",
+  [OBJ.SPEED_FAST]:     "#ffcc00",
+  [OBJ.SPEED_FASTER]:   "#ff8800",
+  [OBJ.SPEED_FASTEST]:  "#ff3344",
+};
+
+function drawPreview(objects, totalX) {
+  const canvas = document.getElementById("levelCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = "#050510";
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(255,107,0,0.05)";
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 20) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gy = 0; gy < H; gy += 20) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+  // Scale to fit
+  const scale = (W - 10) / totalX;
+  const yOffset = H * 0.85;
+
+  for (const objStr of objects) {
+    const parts = objStr.split(",");
+    const data = {};
+    for (let i = 0; i < parts.length - 1; i += 2) data[parts[i]] = parseFloat(parts[i+1]);
+    const id = data[1], ox = data[2], oy = data[3];
+
+    const px = ox * scale + 5;
+    const py = yOffset - (oy - GROUND_Y + 15) * scale * 1.2;
+    const size = BS * scale;
+
+    ctx.fillStyle = COLORS[id] || "#888";
+    ctx.globalAlpha = 0.85;
+
+    const portalIds = [OBJ.PORTAL_CUBE,OBJ.PORTAL_SHIP,OBJ.PORTAL_BALL,OBJ.PORTAL_UFO,OBJ.PORTAL_WAVE,OBJ.PORTAL_ROBOT,OBJ.PORTAL_SPIDER];
+    const speedIds  = [OBJ.SPEED_SLOW,OBJ.SPEED_NORMAL,OBJ.SPEED_FAST,OBJ.SPEED_FASTER,OBJ.SPEED_FASTEST];
+    const orbIds    = [OBJ.ORB_YELLOW,OBJ.ORB_PINK,OBJ.ORB_RED,OBJ.ORB_BLACK,OBJ.ORB_GREEN,OBJ.ORB_BLUE,OBJ.ORB_DASH_GREEN,OBJ.ORB_DASH_MAGENTA];
+    const padIds    = [OBJ.PAD_YELLOW,OBJ.PAD_PINK,OBJ.PAD_RED];
+
+    if (id === OBJ.SPIKE || id === OBJ.SPIKE_S) {
+      ctx.beginPath();
+      ctx.moveTo(px + size/2, py - size);
+      ctx.lineTo(px + size, py);
+      ctx.lineTo(px, py);
+      ctx.closePath();
+      ctx.fill();
+    } else if (orbIds.includes(id)) {
+      ctx.beginPath();
+      ctx.arc(px + size/2, py - size/2, size/2, 0, Math.PI*2);
+      ctx.fill();
+    } else if (padIds.includes(id)) {
+      ctx.fillRect(px, py - size*0.4, size, size*0.4);
+    } else if (portalIds.includes(id)) {
+      // tall portal rectangle
+      ctx.globalAlpha = 0.7;
+      ctx.fillRect(px, py - size*2, size*0.5, size*2);
+      ctx.fillRect(px + size*0.6, py - size*2, size*0.5, size*2);
+    } else if (speedIds.includes(id)) {
+      // diamond shape for speed portals
+      ctx.beginPath();
+      ctx.moveTo(px + size/2, py - size);
+      ctx.lineTo(px + size, py - size/2);
+      ctx.lineTo(px + size/2, py);
+      ctx.lineTo(px, py - size/2);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(px, py - size, size, size);
+    }
+  }
+
+  // Ground line
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = "#3a7bd5";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(5, yOffset);
+  ctx.lineTo(W - 5, yOffset);
+  ctx.stroke();
+
+  ctx.globalAlpha = 1;
+}
+
+// ─────────────────────────────────────────────────────
+// UI LOGIC
+// ─────────────────────────────────────────────────────
+
+let currentDifficulty = "medium";
+let currentLevelString = "";
+
+// ── Decoration UI helpers ──
+function toggleDecoMaster(cb) {
+  document.getElementById("decoContent").classList.toggle("off", !cb.checked);
+}
+function toggleDecoRow(key, cb) {
+  document.getElementById("drow-" + key).classList.toggle("disabled", !cb.checked);
+}
+
+function getDecoConfig() {
+  const cfg = {};
+  // density slider value 1-5 → spacing multiplier: higher density = smaller gap
+  // density 3 = default spacing, 1 = very sparse (2x gap), 5 = very dense (0.5x gap)
+  const spacingFor = id => {
+    const v = parseInt(document.getElementById("dens-" + id)?.value ?? 3);
+    // maps 1→2.0, 2→1.4, 3→1.0, 4→0.7, 5→0.5
+    return [2.0, 1.4, 1.0, 0.7, 0.5][v - 1];
+  };
+  const on = id => document.getElementById("deco-" + id)?.checked !== false;
+  cfg.enabled      = document.getElementById("decorToggle")?.checked !== false;
+  cfg.clouds       = { on: on("clouds"),    spacing: spacingFor("clouds")    };
+  cfg.gearrings    = { on: on("gearrings"), spacing: spacingFor("gearrings") };
+  cfg.bgbars       = { on: on("bgbars"),    spacing: spacingFor("bgbars")    };
+  cfg.midgears     = { on: on("midgears"),  spacing: spacingFor("midgears")  };
+  cfg.skyline      = { on: on("skyline"),   spacing: spacingFor("skyline")   };
+  cfg.lamps        = { on: on("lamps"),     spacing: spacingFor("lamps")     };
+  cfg.chains       = { on: on("chains"),    spacing: spacingFor("chains")    };
+  cfg.grass        = { on: on("grass"),     spacing: spacingFor("grass")     };
+  cfg.accents      = { on: on("accents"),   spacing: spacingFor("accents")   };
+  return cfg;
+}
+
+// ── obstacle toggles & frequencies ──
+const activeObs = new Set(["spikes","tower","gap","orbChallenge","padChallenge","flat"]);
+
+function toggleObs(btn) {
+  const obs = btn.dataset.obs;
+  if (activeObs.has(obs)) {
+    // don't allow disabling if only 1 left
+    if (activeObs.size <= 1) return;
+    activeObs.delete(obs);
+    btn.classList.remove("active");
+  } else {
+    activeObs.add(obs);
+    btn.classList.add("active");
+  }
+}
+
+function updateFreqLabel(slider) {
+  slider.parentElement.querySelector(".freq-val").textContent = slider.value;
+}
+
+function getFrequencies() {
+  const freq = {};
+  document.querySelectorAll(".freq-slider").forEach(s => {
+    freq[s.dataset.obs] = parseInt(s.value);
+  });
+  return freq;
+}
+
+// Build weighted pattern pool from toggles + frequencies
+function buildPatternPool() {
+  const freq = getFrequencies();
+  const pool = [];
+  for (const obs of activeObs) {
+    const count = freq[obs] ?? 2;
+    for (let i = 0; i < count; i++) pool.push(obs);
+  }
+  return pool.length > 0 ? pool : ["flat"];
+}
+
+// Score how well a generated level matches the user's demands
+function scoreLevel(objects, patternPool) {
+  // Count what actually appeared
+  const counts = { spikes:0, tower:0, gap:0, orbChallenge:0, padChallenge:0, flat:0 };
+  // We track via state inside buildLevel so instead score by checking
+  // that all enabled obstacle types appear at least once
+  const hasOrb   = objects.some(o => o.startsWith("1,36,"));
+  const hasPad   = objects.some(o => o.startsWith("1,35,"));
+  const hasSpike = objects.some(o => o.startsWith("1,8,"));
+  const hasBlock = objects.filter(o => o.startsWith("1,1,")).length > 4;
+
+  let score = 0;
+  if (activeObs.has("orbChallenge") && hasOrb)   score += 2;
+  if (activeObs.has("padChallenge") && hasPad)   score += 2;
+  if (activeObs.has("spikes")       && hasSpike) score += 1;
+  if (activeObs.has("flat")         && hasBlock) score += 1;
+  if (!activeObs.has("orbChallenge") && hasOrb)  score -= 3; // penalise unwanted
+  if (!activeObs.has("padChallenge") && hasPad)  score -= 3;
+  return score;
+}
+
+// Smart seed finder: try many seeds and pick the best match
+function findMatchingSeed() {
+  const btn = document.getElementById("findSeedBtn");
+  const status = document.getElementById("seedFinderStatus");
+  btn.textContent = "⟳ Searching...";
+  btn.style.pointerEvents = "none";
+  status.style.display = "block";
+  status.textContent = "Trying seeds...";
+
+  const segments = parseInt(document.getElementById("segments").value) || 40;
+  const diff = currentDifficulty;
+  const pool = buildPatternPool();
+  const config = getLevelConfig();
+
+  let bestSeed = 42, bestScore = -Infinity;
+  let tried = 0;
+  const TRIES = 300;
+
+  function tryBatch() {
+    const batchSize = 30;
+    for (let b = 0; b < batchSize && tried < TRIES; b++, tried++) {
+      const seed = Math.floor(Math.random() * 999999);
+      const { objects } = buildLevel(seed, segments, diff, pool, config);
+      const score = scoreLevel(objects, pool);
+      if (score > bestScore) { bestScore = score; bestSeed = seed; }
+    }
+
+    status.textContent = `Searched ${tried}/${TRIES} seeds... best so far: ${bestSeed}`;
+
+    if (tried < TRIES) {
+      setTimeout(tryBatch, 0);
+    } else {
+      // Done — apply the best seed
+      document.getElementById("seed").value = bestSeed;
+      status.textContent = `✓ Found seed ${bestSeed} (score: ${bestScore})`;
+      btn.textContent = "🔍 Find Matching Seed";
+      btn.style.pointerEvents = "auto";
+      generateLevel();
+    }
+  }
+
+  setTimeout(tryBatch, 10);
+}
+
+function toggleItem(btn) {
+  btn.classList.toggle("active");
+}
+
+function getLevelConfig() {
+  // Collect enabled orbs
+  const orbs = [];
+  document.querySelectorAll(".orb-toggle.active").forEach(b => orbs.push(parseInt(b.dataset.id)));
+  // Collect enabled pads
+  const pads = [];
+  document.querySelectorAll(".pad-toggle.active").forEach(b => pads.push(parseInt(b.dataset.id)));
+  // Collect enabled portals
+  const portals = [];
+  document.querySelectorAll(".portal-toggle.active").forEach(b => portals.push(parseInt(b.dataset.id)));
+  // Collect enabled speeds
+  const speeds = [];
+  document.querySelectorAll(".speed-toggle.active").forEach(b => speeds.push(parseInt(b.dataset.id)));
+  return { orbs, pads, portals, speeds };
+}
+
+function setDiff(btn) {
+  document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentDifficulty = btn.dataset.d;
+}
+
+// set medium active by default
+document.querySelector('[data-d="medium"]').classList.add("active");
+document.querySelector('[data-d="easy"]').classList.remove("active");
+
+function randomSeed() {
+  document.getElementById("seed").value = Math.floor(Math.random() * 999999);
+}
+
+function generateLevel() {
+  const btn = document.getElementById("genBtn");
+  btn.classList.add("loading");
+  btn.textContent = "⟳ Generating...";
+
+  setTimeout(() => {
+    const seed     = parseInt(document.getElementById("seed").value) || 42;
+    const segments = parseInt(document.getElementById("segments").value) || 40;
+    const diff     = currentDifficulty;
+
+    const { objects, totalX } = buildLevel(seed, segments, diff, buildPatternPool(), getLevelConfig());
+
+    // Apply decoration pass if enabled
+    const decoConfig = getDecoConfig();
+    let allObjects = decoConfig.enabled
+      ? [...objects, ...decorateLevel(objects, totalX, seed, decoConfig)]
+      : objects;
+
+    // Apply cool style — swap block ID 1→175, spike ID 8→177
+    if (document.getElementById('coolStyleToggle')?.checked) {
+      allObjects = applyCoolStyle(allObjects);
+    }
+
+    const levelStr = encodeLevelString(allObjects);
+    currentLevelString = levelStr;
+
+    // Stats
+    document.getElementById("statObjects").textContent = allObjects.length;
+    document.getElementById("statLength").textContent  = Math.round(totalX / BS);
+    document.getElementById("statChars").textContent   = levelStr.length;
+
+    // Output
+    document.getElementById("outputString").textContent = levelStr;
+
+    // Preview
+    drawPreview(allObjects, totalX);
+
+    // Show section
+    document.getElementById("preview-section").style.display = "block";
+    document.getElementById("preview-section").scrollIntoView({behavior:"smooth", block:"start"});
+
+    btn.classList.remove("loading");
+    btn.textContent = "▶ Generate Level";
+
+    // Reset buttons
+    const cb = document.getElementById("copyBtn");
+    cb.textContent = "⧉ Copy String";
+    cb.classList.remove("copied");
+    document.getElementById("dlBtn").textContent = "⬇ Download .gmd File";
+  }, 60);
+}
+
+function copyString() {
+  if (!currentLevelString) return;
+  navigator.clipboard.writeText(currentLevelString).then(() => {
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "✓ Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "⧉ Copy String";
+      btn.classList.remove("copied");
+    }, 2500);
+  });
+}
+
+function downloadDat() {
+  if (!currentLevelString) return;
+  const levelName = document.getElementById("levelName").value || "AI Level";
+
+  // .gmd format: plain-text plist XML wrapped in a <d> tag (GDShare format)
+  const gmdContent =
+    `<d>` +
+    `<k>k2</k><s>${levelName}</s>` +
+    `<k>k4</k><s>${currentLevelString}</s>` +
+    `<k>k5</k><s>GD Level Forge</s>` +
+    `<k>k13</k><t />` +
+    `<k>k21</k><i>2</i>` +
+    `<k>k16</k><i>0</i>` +
+    `<k>k8</k><i>10</i>` +
+    `<k>k107</k><i>1</i>` +
+    `</d>`;
+
+  const blob = new Blob([gmdContent], { type: "application/octet-stream" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href     = url;
+  a.download = `${levelName.replace(/\s+/g, "_")}.gmd`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const btn = document.getElementById("dlBtn");
+  btn.textContent = "✓ Downloaded!";
+  setTimeout(() => { btn.textContent = "⬇ Download .gmd File"; }, 2500);
+}
+
+
+// ─────────────────────────────────────────────────────
+// GD GAME ENGINE — in-browser level tester (fixed)
+// Coordinate notes:
+//   GD world Y increases upward.
+//   Ground block centers: y = GROUND_Y = 15, so TOP of ground = GROUND_Y + BS/2 = 30  (FLOOR)
+//   Regular spikes: y = GROUND_Y + BS = 45  (sit on top of ground)
+//   Player bottom rests on FLOOR = 30
+// ─────────────────────────────────────────────────────
+const FLOOR    = 15 + 30/2;           // = 30  (top surface of ground-level blocks)
+const CEIL_Y   = FLOOR + 20 * 30;     // max height player can reach
+
+const GD_SOLID = new Set([1, 2]);
+const GD_SPIKE = new Set([8, 39]);
+const GD_ORB   = new Set([36, 141, 1333, 1764, 1022, 1704, 1751, 84]);
+const GD_PAD   = new Set([35, 140, 1332]);
+const GD_PORTAL= new Set([12, 13, 47, 111, 660, 745, 1331]);
+const GD_SPEED = new Set([200, 201, 202, 203, 1334]);
+const SPEED_V  = {200:3.5, 201:5.5, 202:7.5, 203:9.5, 1334:12};
+const ORB_CLR  = {36:'#ffcc00',141:'#ff88cc',1333:'#ff3344',1764:'#999aaa',
+                  1022:'#00ff88',84:'#4499ff',1704:'#aaffaa',1751:'#ff44ff'};
+
+function parseLevelObjs(str) {
+  const out = [];
+  if (!str) return out;
+  str.split(';').forEach(seg => {
+    if (!seg) return;
+    const t = seg.split(','), d = {};
+    for (let i = 0; i + 1 < t.length; i += 2) d[+t[i]] = parseFloat(t[i+1]);
+    if (d[1] && d[2] != null && d[3] != null)
+      out.push({ id:d[1], x:d[2], y:d[3], op:d[6]||1, layer:d[20]||0 });
+  });
+  return out;
+}
+
+let gdGame = null;
+
+let _invincible = false;
+function toggleInvincible() {
+  _invincible = !_invincible;
+  const btn = document.getElementById('invBtn');
+  btn.textContent = '🛡 Invincible: ' + (_invincible ? 'ON' : 'OFF');
+  btn.classList.toggle('invincible', _invincible);
+}
+function testDecoration() {
+  // Build a long flat level — 120 blocks of ground, no obstacles
+  const PREVIEW_LEN = 120;
+  const objects = [];
+  for (let i = 0; i < PREVIEW_LEN; i++) {
+    objects.push(makeObj(OBJ.BLOCK, i * BS, GROUND_Y));
+  }
+  const totalX = PREVIEW_LEN * BS;
+
+  // Apply current decoration settings
+  const decoConfig = getDecoConfig();
+  // Force decoration on for preview regardless of master toggle
+  const previewConfig = { ...decoConfig, enabled: true };
+  const decorated = [...objects, ...decorateLevel(objects, totalX, 12345, previewConfig)];
+
+  // Store as current level string and open tester in invincible mode
+  currentLevelString = encodeLevelString(decorated);
+
+  // Auto-enable invincible so you can walk the whole thing freely
+  if (!_invincible) toggleInvincible();
+
+  openGame();
+}
+
+function openGame() {
+  if (!currentLevelString) { alert('Generate a level first!'); return; }
+  document.getElementById('gameOverlay').style.display = 'flex';
+  setTimeout(() => {
+    const h = document.getElementById('gameHint');
+    if (h) { h.style.opacity='1'; setTimeout(()=>h.style.opacity='0', 3500); }
+  }, 100);
+  _launchGame();
+}
+function closeGame() {
+  document.getElementById('gameOverlay').style.display = 'none';
+  if (gdGame) { gdGame.destroy(); gdGame = null; }
+}
+function restartGame() { if (gdGame) gdGame.restart(); }
+function _launchGame() {
+  if (gdGame) gdGame.destroy();
+  const canvas = document.getElementById('gameCanvas');
+  gdGame = new GDGame(canvas, parseLevelObjs(currentLevelString));
+  gdGame.start();
+}
+
+class GDGame {
+  constructor(canvas, objs) {
+    this.cv   = canvas;
+    this.ctx  = canvas.getContext('2d');
+
+    // Separate objects by role
+    this.solids  = objs.filter(o => GD_SOLID.has(o.id));
+    this.spikes  = objs.filter(o => GD_SPIKE.has(o.id));
+    this.orbs    = objs.filter(o => GD_ORB.has(o.id));
+    this.pads    = objs.filter(o => GD_PAD.has(o.id));
+    this.portals = objs.filter(o => GD_PORTAL.has(o.id) || GD_SPEED.has(o.id));
+    this.decos   = objs.filter(o => {
+      const id = o.id;
+      return !GD_SOLID.has(id) && !GD_SPIKE.has(id) && !GD_ORB.has(id) &&
+             !GD_PAD.has(id)   && !GD_PORTAL.has(id) && !GD_SPEED.has(id);
+    });
+
+    this.levelEnd   = objs.length ? Math.max(...objs.map(o=>o.x)) + 15*BS : 3000;
+    this._raf       = null;
+    this._attempts  = 0;
+    this._usedOrbs  = new Set();
+    this._hitPortals= new Set();
+    this._particles = [];
+    this._deathTick = 0;
+    this._keys      = { jump: false };
+    this._prevJump  = false;
+
+    // Input listeners
+    this._kd = e => { if (['Space','ArrowUp','KeyW'].includes(e.code)){ e.preventDefault(); this._keys.jump=true; } };
+    this._ku = e => { if (['Space','ArrowUp','KeyW'].includes(e.code)) this._keys.jump=false; };
+    this._pd = e => { e.preventDefault(); this._keys.jump=true;  };
+    this._pu = ()=> { this._keys.jump=false; };
+    window.addEventListener('keydown',    this._kd, {passive:false});
+    window.addEventListener('keyup',      this._ku);
+    canvas.addEventListener('touchstart', this._pd, {passive:false});
+    canvas.addEventListener('touchend',   this._pu);
+    canvas.addEventListener('mousedown',  this._pd, {passive:false});
+    window.addEventListener('mouseup',    this._pu);
+
+    this._ro = new ResizeObserver(()=>this._resize());
+    this._ro.observe(canvas.parentElement);
+    this._resize();
+    this._initPlayer();
+  }
+
+  _resize() {
+    const p = this.cv.parentElement;
+    this.cv.width  = p.clientWidth;
+    this.cv.height = p.clientHeight;
+  }
+
+  _initPlayer() {
+    // PS = player half-size (we store CENTRE x,y for the player)
+    this.PS = BS * 0.42;   // half-width and half-height of player hitbox
+    this.p = {
+      cx:  5 * BS,          // centre X in world coords
+      cy:  FLOOR + this.PS, // centre Y: sitting on the floor
+      vy:  0,
+      vx:  5.5,
+      onGround: false,
+      mode: 'cube',
+      gravDir: 1,           // 1 = normal (jump up), -1 = flipped
+      rot:  0,
+      dead: false,
+      finished: false,
+    };
+    this.camX = this.p.cx - this.cv.width * 0.28;
+    this.camY = FLOOR;
+    this._deathTick = 0;
+    this._jumpBuffer = 0;
+    this._usedOrbs.clear();
+    this._hitPortals.clear();
+    this._particles = [];
+  }
+
+  restart() { this._attempts++; this._initPlayer(); }
+  start()   { this._loop(); }
+  destroy() {
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._ro.disconnect();
+    window.removeEventListener('keydown',    this._kd);
+    window.removeEventListener('keyup',      this._ku);
+    this.cv.removeEventListener('touchstart',this._pd);
+    this.cv.removeEventListener('touchend',  this._pu);
+    this.cv.removeEventListener('mousedown', this._pd);
+    window.removeEventListener('mouseup',    this._pu);
+  }
+
+  _loop() { this._update(); this._draw(); this._raf = requestAnimationFrame(()=>this._loop()); }
+
+  _update() {
+    const p   = this.p;
+    const PS  = this.PS;
+    const jump      = this._keys.jump;
+    const justPressed = jump && !this._prevJump;
+    this._prevJump  = jump;
+
+    // Jump input buffer: remember recent presses for up to 10 frames
+    // so pressing just before reaching an orb still activates it
+    if (justPressed) this._jumpBuffer = 10;
+    else if (this._jumpBuffer > 0) this._jumpBuffer--;
+    const bufferedJump = this._jumpBuffer > 0;
+
+    this._tickParticles();
+
+    if (p.dead) {
+      this._deathTick++;
+      if (this._deathTick === 1) this._spawnDeathFX();
+      if (this._deathTick > 70) this.restart();
+      return;
+    }
+    if (p.finished) { if (justPressed) this.restart(); return; }
+
+    // Higher gravity makes jumps snappy and short (~2 blocks) so orb
+    // challenges (3-spike walls) are impossible without the orb boost
+    const GRAVITY = 1.4 * p.gravDir;
+
+    // ── Physics by mode ──
+    if (p.mode === 'cube') {
+      p.vy -= GRAVITY;
+      p.vy  = Math.max(-18, Math.min(18, p.vy));
+      if (justPressed && p.onGround) {
+        p.vy = 15 * p.gravDir;   // ~2.0 block jump height at g=1.4
+        p.onGround = false;
+        this._jumpBuffer = 0;    // consume buffer on regular jump
+      }
+    } else if (p.mode === 'ship') {
+      if (jump) p.vy = Math.min(p.vy + 0.7,  10);
+      else      p.vy = Math.max(p.vy - 0.65, -10);
+    } else if (p.mode === 'ball') {
+      p.vy -= GRAVITY * 0.65;
+      p.vy  = Math.max(-14, Math.min(14, p.vy));
+      if (justPressed && p.onGround) { p.gravDir *= -1; p.vy = 0; }
+    }
+
+    p.cx += p.vx;
+    p.cy += p.vy;
+    p.rot += p.vx * (p.gravDir > 0 ? 1.8 : -1.8);
+
+    // ── Reset onGround, then floor/ceiling hard limits ──
+    p.onGround = false;
+    const floorCY = FLOOR  + PS;
+    const ceilCY  = CEIL_Y - PS;
+    if (p.gravDir > 0 && p.cy < floorCY) { p.cy = floorCY; p.vy = 0; p.onGround = true; }
+    if (p.gravDir < 0 && p.cy > ceilCY)  { p.cy = ceilCY;  p.vy = 0; p.onGround = true; }
+    if (p.cy < FLOOR - BS * 3) { if (!_invincible) { p.dead = true; return; } p.cy = FLOOR + PS; p.vy = 0; }
+
+    // ── Solid block collision (AABB, using centres) ──
+    const pL = p.cx - PS, pR = p.cx + PS;
+    const pB = p.cy - PS, pT = p.cy + PS;
+    // Previous-frame bottom edge (before this frame's movement) — used to
+    // detect which face the player entered, so corner-landing never kills
+    const prevPB = pB - p.vy;
+
+    for (const s of this.solids) {
+      const sL = s.x - BS/2, sR = s.x + BS/2;
+      const sB = s.y - BS/2, sT = s.y + BS/2;
+
+      if (pR <= sL || pL >= sR || pT <= sB || pB >= sT) continue;
+
+      const oL = pR - sL, oR = sR - pL;
+      const oB = pT - sB, oT = sT - pB;
+      const minH = Math.min(oL, oR), minV = Math.min(oB, oT);
+
+      // Use previous-frame position to decide which face was entered:
+      // if player bottom was at or above block top last frame → top landing
+      const enteredFromTop = prevPB >= sT - 1;
+
+      if (minV < minH || enteredFromTop) {
+        // Vertical resolution
+        if (oT < oB) {
+          // Landing on top of block
+          p.cy = sT + PS;
+          p.vy = 0;
+          if (p.gravDir > 0) p.onGround = true;
+        } else {
+          // Bonk head on block bottom
+          p.cy = sB - PS;
+          if (p.vy > 0) p.vy = 0;
+          if (p.gravDir < 0) p.onGround = true;
+        }
+      } else {
+        // True side wall hit → die (unless invincible)
+        if (!_invincible) { p.dead = true; return; }
+      }
+    }
+
+    // Reset used orbs when grounded
+    if (p.onGround) this._usedOrbs.clear();
+
+    // ── Spike collision ──
+    // Spike "danger zone" = top 60% of the spike (avoid killing on base)
+    // Regular spike: id=8, placed at y=GROUND_Y+BS=45; centre at 45
+    // Only lethal above s.y - BS*0.2 (i.e. the pointy top portion)
+    for (const s of this.spikes) {
+      const sL  = s.x - BS * 0.35, sR = s.x + BS * 0.35;
+      const sB  = s.y - BS * 0.05; // near centre — not the base
+      const sT  = s.y + BS * 0.55; // tip
+      if (pR > sL && pL < sR && pT > sB && pB < sT) {
+        if (!_invincible) { p.dead = true; return; }
+      }
+    }
+
+    // ── Pad collision ──
+    for (const pad of this.pads) {
+      const padT = pad.y + BS * 0.3; // top of pad
+      if (pR > pad.x - BS/2 && pL < pad.x + BS/2) {
+        if (Math.abs(pB - padT) < 8 && p.vy * p.gravDir <= 0) {
+          p.vy = (pad.id===35?13 : pad.id===140?16 : 11) * p.gravDir;
+          p.onGround = false;
+        }
+      }
+    }
+
+    // ── Orb activation ──
+    // Use bufferedJump so pressing slightly before reaching the orb still works
+    if (bufferedJump) {
+      for (const orb of this.orbs) {
+        if (this._usedOrbs.has(orb)) continue;
+        // Generous detection: 1.8 blocks horizontally, 1.5 vertically
+        if (Math.abs(p.cx - orb.x) < BS * 1.8 && Math.abs(p.cy - orb.y) < BS * 1.5) {
+          if      (orb.id === 84)   { p.gravDir *= -1; p.vy = 8 * p.gravDir; }   // blue: flip
+          else if (orb.id === 1764) { p.vy = -20 * p.gravDir; }                   // black: down
+          else                      { p.vy = 20 * p.gravDir; }                    // yellow/others: big boost (~4 blocks)
+          p.onGround = false;
+          this._jumpBuffer = 0;   // consume buffer
+          this._usedOrbs.add(orb);
+          this._spawnOrbFX(orb.x, orb.y, ORB_CLR[orb.id]||'#ffcc00');
+          break;
+        }
+      }
+    }
+
+    // ── Portal / speed portal ──
+    for (const portal of this.portals) {
+      if (this._hitPortals.has(portal)) continue;
+      if (Math.abs(p.cx - portal.x) < BS * 1.1) {
+        if      (GD_SPEED.has(portal.id))  p.vx = SPEED_V[portal.id] || p.vx;
+        else if (portal.id === 13)          p.mode = 'ship';
+        else if (portal.id === 47)          p.mode = 'ball';
+        else                                { p.mode = 'cube'; p.gravDir = 1; }
+        this._hitPortals.add(portal);
+      }
+    }
+
+    // ── Camera smooth follow ──
+    const targetX = p.cx - this.cv.width  * 0.28;
+    const targetY = p.cy;
+    this.camX += (targetX - this.camX) * 0.15;
+    this.camY += (targetY - this.camY) * 0.10;
+
+    // ── Level end ──
+    if (p.cx > this.levelEnd - 3 * BS) p.finished = true;
+  }
+
+  // World → screen conversion
+  // X: simple offset. Y: canvas origin is top-left, world Y goes up.
+  _sx(wx) { return wx - this.camX; }
+  _sy(wy) {
+    const horizon = this.cv.height * 0.62; // where FLOOR appears on screen
+    return horizon - (wy - this.camY);
+  }
+
+  // ── Particles ──
+  _spawnDeathFX() {
+    const sx = this._sx(this.p.cx), sy = this._sy(this.p.cy);
+    for (let i = 0; i < 14; i++) {
+      const a = (i/14)*Math.PI*2, spd = 2+Math.random()*5;
+      this._particles.push({ x:sx, y:sy, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
+        life:1, decay:0.022+Math.random()*0.018, size:3+Math.random()*6,
+        col:Math.random()>0.5?'#ff6b00':'#ffcc00', sq:true });
+    }
+  }
+  _spawnOrbFX(wx, wy, col) {
+    const sx = this._sx(wx), sy = this._sy(wy);
+    for (let i = 0; i < 8; i++) {
+      const a = (i/8)*Math.PI*2, spd = 1.5+Math.random()*2.5;
+      this._particles.push({ x:sx, y:sy, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
+        life:1, decay:0.07, size:3, col, sq:false });
+    }
+  }
+  _tickParticles() {
+    for (const p of this._particles) { p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life-=p.decay; }
+    this._particles = this._particles.filter(p=>p.life>0);
+  }
+
+  _draw() {
+    const ctx = this.ctx;
+    const W = this.cv.width, H = this.cv.height;
+    const p  = this.p;
+    const PS = this.PS;
+
+    // Background
+    const bg = ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#001133'); bg.addColorStop(1,'#002255');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)'; ctx.lineWidth=1;
+    const gox = (this.camX % BS + BS) % BS;
+    const goy = (this._sy(0)) % BS;
+    for (let x=-gox; x<W+BS; x+=BS){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+    for (let y=((goy%BS)+BS)%BS; y<H+BS; y+=BS){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+
+    // Floor fill
+    const floorSY = this._sy(FLOOR);
+    ctx.fillStyle = '#001122';
+    ctx.fillRect(0, floorSY, W, H - floorSY + 4);
+    ctx.strokeStyle='#1a5a9a'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,floorSY); ctx.lineTo(W,floorSY); ctx.stroke();
+
+    // Decorations (faint)
+    for (const o of this.decos) {
+      const sx=this._sx(o.x), sy=this._sy(o.y);
+      if (sx<-BS*4||sx>W+BS*4) continue;
+      ctx.globalAlpha=(o.op||0.5)*0.4;
+      ctx.fillStyle=o.layer<=1?'#1a4488':o.layer===2?'#1a5599':'#2266aa';
+      ctx.fillRect(sx-BS*0.4,sy-BS*0.4,BS*0.8,BS*0.8);
+    }
+    ctx.globalAlpha=1;
+
+    // ── Solid blocks ──
+    for (const s of this.solids) {
+      const sx=this._sx(s.x), sy=this._sy(s.y), h=BS;
+      if (sx<-BS||sx>W+BS) continue;
+      const x0=sx-BS/2, y0=sy-h/2;
+      ctx.fillStyle='#1a3a6e'; ctx.fillRect(x0,y0,BS,h);
+      ctx.fillStyle='rgba(58,107,213,0.9)'; ctx.fillRect(x0,y0,BS,3);
+      ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.fillRect(x0+BS-3,y0,3,h);
+      ctx.strokeStyle='rgba(58,123,213,0.4)'; ctx.lineWidth=1;
+      ctx.strokeRect(x0+0.5,y0+0.5,BS-1,h-1);
+    }
+
+    // ── Spikes ──
+    for (const s of this.spikes) {
+      const sx=this._sx(s.x), sy=this._sy(s.y);
+      if (sx<-BS||sx>W+BS) continue;
+      ctx.fillStyle='#cc2233';
+      ctx.beginPath();
+      ctx.moveTo(sx,         sy-BS*0.5);   // tip (up on screen = high in world)
+      ctx.lineTo(sx+BS*0.5,  sy+BS*0.4);   // right base
+      ctx.lineTo(sx-BS*0.5,  sy+BS*0.4);   // left base
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#ff4466'; ctx.lineWidth=1; ctx.stroke();
+    }
+
+    // ── Pads ──
+    for (const pad of this.pads) {
+      const sx=this._sx(pad.x), sy=this._sy(pad.y);
+      if (sx<-BS||sx>W+BS) continue;
+      const col=pad.id===35?'#ffcc00':pad.id===140?'#ff88cc':'#ff3344';
+      ctx.fillStyle=col+'77'; ctx.fillRect(sx-BS/2,sy-BS*0.1,BS,BS*0.1);
+      ctx.fillStyle=col;       ctx.fillRect(sx-BS/2,sy-BS*0.25,BS,BS*0.15);
+      ctx.fillStyle='#fff';
+      ctx.beginPath();
+      ctx.moveTo(sx,sy-BS*0.5); ctx.lineTo(sx+BS*0.2,sy-BS*0.33); ctx.lineTo(sx-BS*0.2,sy-BS*0.33);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // ── Orbs ──
+    for (const orb of this.orbs) {
+      const sx=this._sx(orb.x), sy=this._sy(orb.y);
+      if (sx<-BS||sx>W+BS) continue;
+      const col=ORB_CLR[orb.id]||'#ffcc00';
+      const used=this._usedOrbs.has(orb);
+      const r=BS*0.38;
+      if (!used) {
+        const grd=ctx.createRadialGradient(sx,sy,0,sx,sy,r*2.4);
+        grd.addColorStop(0,col+'44'); grd.addColorStop(1,'transparent');
+        ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(sx,sy,r*2.4,0,Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(sx,sy,r,0,Math.PI*2);
+      ctx.fillStyle=used?'#22223a':col; ctx.fill();
+      ctx.strokeStyle=used?'#33334a':'#ffffffaa'; ctx.lineWidth=2; ctx.stroke();
+    }
+
+    // ── Portals ──
+    for (const portal of this.portals) {
+      const sx=this._sx(portal.x), sy=this._sy(portal.y);
+      if (sx<-BS*2||sx>W+BS*2) continue;
+      const isSpd=GD_SPEED.has(portal.id);
+      const col=isSpd?'#ffaa00':'#00ccff';
+      ctx.globalAlpha=0.55;
+      ctx.fillStyle=col;
+      ctx.fillRect(sx-BS*0.25,sy-BS*1.8,BS*0.5,BS*3.6);
+      ctx.globalAlpha=1;
+    }
+
+    // ── Player ──
+    if (!p.dead) {
+      const sx=this._sx(p.cx), sy=this._sy(p.cy);
+      ctx.save(); ctx.translate(sx,sy);
+      if (p.mode==='cube') {
+        ctx.rotate(p.rot*Math.PI/180);
+        const g=ctx.createLinearGradient(-PS,-PS,PS,PS);
+        g.addColorStop(0,'#ff8c22'); g.addColorStop(1,'#ff5500');
+        ctx.fillStyle=g; ctx.fillRect(-PS,-PS,PS*2,PS*2);
+        const is=PS*0.8;
+        ctx.fillStyle='#ffdd44'; ctx.fillRect(-is/2,-is/2,is,is);
+        ctx.fillStyle='#ff6b00'; ctx.beginPath(); ctx.arc(0,0,is*0.22,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#ffffffcc'; ctx.lineWidth=1.5; ctx.strokeRect(-PS,-PS,PS*2,PS*2);
+      } else if (p.mode==='ship') {
+        const ang=Math.atan2(-p.vy,p.vx*5)*0.35;
+        ctx.rotate(ang);
+        ctx.fillStyle='#ff6b00';
+        ctx.beginPath();
+        ctx.moveTo(PS*1.3,0); ctx.lineTo(-PS*0.9,-PS*0.75);
+        ctx.lineTo(-PS*0.5,0); ctx.lineTo(-PS*0.9,PS*0.75);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='#ffcc00'; ctx.lineWidth=2; ctx.stroke();
+      } else if (p.mode==='ball') {
+        ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle='#ff6b00';
+        ctx.beginPath(); ctx.arc(0,0,PS,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#ffcc00'; ctx.lineWidth=2; ctx.stroke();
+        ctx.strokeStyle='#ffffffcc'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(-PS,0); ctx.lineTo(PS,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,-PS); ctx.lineTo(0,PS); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Particles
+    for (const pt of this._particles) {
+      ctx.globalAlpha=Math.max(0,pt.life);
+      ctx.fillStyle=pt.col;
+      if (pt.sq) ctx.fillRect(pt.x-pt.size/2,pt.y-pt.size/2,pt.size,pt.size);
+      else { ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2); ctx.fill(); }
+    }
+    ctx.globalAlpha=1;
+
+    // ── Progress bar ──
+    const prog=Math.min(1,Math.max(0, p.cx/(this.levelEnd-3*BS)));
+    ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(10,10,W-20,14);
+    const pg=ctx.createLinearGradient(10,0,W-10,0);
+    pg.addColorStop(0,'#ff6b00'); pg.addColorStop(1,'#ffcc00');
+    ctx.fillStyle=pg; ctx.fillRect(10,10,(W-20)*prog,14);
+    ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.strokeRect(10,10,W-20,14);
+    ctx.fillStyle='#fff'; ctx.font='bold 9px monospace'; ctx.textAlign='center';
+    ctx.fillText(Math.floor(prog*100)+'%', W/2, 21);
+    ctx.textAlign='left'; ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px monospace';
+    ctx.fillText('Attempt '+(this._attempts+1), 14, 40);
+    ctx.textAlign='right'; ctx.fillStyle='rgba(255,200,0,0.65)';
+    ctx.fillText(p.mode.toUpperCase(), W-14, 40);
+    if (_invincible) {
+      ctx.fillStyle = 'rgba(255,204,0,0.85)';
+      ctx.font = 'bold 11px Orbitron,monospace';
+      ctx.fillText('🛡 INVINCIBLE', W-14, 58);
+    }
+
+    // Dead flash
+    if (p.dead && this._deathTick < 40) {
+      ctx.fillStyle=`rgba(200,0,0,${0.3*(1-this._deathTick/40)})`;
+      ctx.fillRect(0,0,W,H);
+    }
+
+    // Finish screen
+    if (p.finished) {
+      ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H);
+      ctx.textAlign='center';
+      ctx.font='bold 30px Orbitron,monospace'; ctx.fillStyle='#ffcc00';
+      ctx.shadowColor='#ffcc00'; ctx.shadowBlur=28;
+      ctx.fillText('LEVEL COMPLETE!', W/2, H/2-10);
+      ctx.shadowBlur=0; ctx.font='14px monospace'; ctx.fillStyle='#fff';
+      ctx.fillText('Attempts: '+(this._attempts+1), W/2, H/2+22);
+      ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='12px monospace';
+      ctx.fillText('Tap or Space to play again', W/2, H/2+50);
+    }
+  }
+}
+
+document.querySelectorAll("input").forEach(inp => {
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") generateLevel(); });
+});
+
+// Auto-generate on load
+generateLevel();
+</script>
+</body>
+</html>
